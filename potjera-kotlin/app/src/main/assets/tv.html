@@ -69,8 +69,48 @@ select,input{background:#26334a;color:#fff;border:1px solid #536783;border-radiu
 .opcija.netocna{background:#5a2530;border-color:#e74c3c}
 .opcija.dim{opacity:.35}
 .stat{display:inline-block;padding:6px 14px;border-radius:999px;background:#26334a;border:1px solid #465875;font-weight:700;font-size:clamp(15px,1.5vw,20px)}
+.stat:empty{display:none}
 .poj-pod{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
 .zeleno{color:#7df0bd}.crveno{color:#ff8f8f}.zlato{color:var(--accent)}
+
+/* ---- animacije faza (TV): ulaz pitanja, opcije, točno/netočno, +500 € ---- */
+@keyframes panelUlaz{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+section.panel{animation:panelUlaz .38s cubic-bezier(.2,.85,.25,1) both}
+@keyframes uletLijevo{0%{opacity:0;transform:translateX(-28px)}100%{opacity:1;transform:none}}
+@keyframes uletGore{0%{opacity:0;transform:translateY(16px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(.75)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes opcijaUlaz{0%{opacity:0;transform:translateY(16px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes tocnoBljesak{0%{box-shadow:0 0 0 0 #43d49a00;transform:scale(1)}35%{box-shadow:0 0 0 10px #43d49a66,0 0 38px #43d49a99;transform:scale(1.03)}100%{box-shadow:0 0 0 0 #43d49a00;transform:scale(1)}}
+@keyframes netocnoBljesak{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 8px #e74c3c55,0 0 30px #e74c3c77}}
+@keyframes tresenje{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes treptaj{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes skokBroj{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes chipPuls{0%,100%{box-shadow:0 0 0 0 #f2c14e00}50%{box-shadow:0 0 0 5px #f2c14e55}}
+@keyframes plusLetiPoj{0%{opacity:0;margin-top:14px;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.14)}100%{opacity:0;margin-top:-32px;transform:translateX(-50%) scale(1)}}
+@keyframes ponUlaz{0%{opacity:0;transform:translateY(24px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes odabranaSjaj{from{box-shadow:0 0 0 3px #f2c14e55}to{box-shadow:0 0 0 7px #f2c14eaa,0 0 42px #f2c14e66}}
+.pitanje.ulaz{animation:uletLijevo .42s cubic-bezier(.2,.8,.2,1) both}
+.pitanje{font-size:clamp(24px,3.2vw,44px)}
+.opcije .opcija{animation:opcijaUlaz .36s cubic-bezier(.2,.9,.3,1.15) both}
+.opcije .opcija:nth-child(2){animation-delay:.09s}
+.opcije .opcija:nth-child(3){animation-delay:.18s}
+.opcije.otkriveno .opcija{animation:none}
+.opcije.otkriveno .opcija.tocna{animation:tocnoBljesak .85s ease-out}
+.opcije.otkriveno .opcija.netocna{animation:netocnoBljesak .65s ease-out}
+.timer.malo,.mini-timer.malo{animation:treptaj .55s ease-in-out infinite}
+.chip.sada{animation:chipPuls 1.4s ease-in-out infinite}
+.stat.pop{animation:popIn .42s ease-out}
+.stat.tres{animation:tresenje .5s ease-out}
+.poj-pod{position:relative}
+.poj-plus{position:absolute;top:-6px;font-weight:900;font-size:22px;color:#7df0bd;pointer-events:none;text-shadow:0 2px 8px #000a;animation:plusLetiPoj 1.1s ease-out forwards}
+#poj-tocnih.skok,#poj-zarada.skok{animation:skokBroj .45s ease-out}
+#pl-t.skok{animation:skokBroj .45s ease-out}
+.ponude.ulaz .ponuda-kartica{animation:ponUlaz .46s cubic-bezier(.2,.9,.3,1.15) both}
+.ponude.ulaz .ponuda-kartica:nth-child(2){animation-delay:.1s}
+.ponude.ulaz .ponuda-kartica:nth-child(3){animation-delay:.2s}
+.ponuda-kartica.odabrana{animation:odabranaSjaj 1s ease-in-out infinite alternate}
+.reveal.ulaz{animation:uletGore .38s ease-out}
+#fe-tocnih.skok,#fe-koraci.skok{animation:skokBroj .45s ease-out}
 
 /* ---- staza / ploča (animirana 3D ploča potjere na TV-u) ---- */
 .staza{position:relative;height:164px;margin:2px 52px 0;perspective:900px}
@@ -154,6 +194,99 @@ table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:clamp(15px
 th,td{padding:8px 12px;border-bottom:1px solid #334158;text-align:left}
 th{color:var(--muted);font-weight:600;font-size:.85em}
 td:last-child,th:last-child{text-align:right}
+
+/* ---- TV (960x540 CSS @ density 2): sve mora stati na ekran bez skrolanja ---- */
+@media (max-height: 760px), (max-width: 1000px) {
+  main{padding:6px 18px 8px}
+  header{margin-bottom:4px}
+  h1{font-size:22px}
+  .panel{padding:10px 18px}
+  .vrh{gap:8px}
+  .faza-naslov{font-size:17px}
+  .ime-aktivni{font-size:24px}
+  .timer{font-size:40px}
+  .staza{height:128px;margin:0 46px 0}
+  .pruga{top:61px}
+  .polje .tocka{width:40px;height:40px;margin-top:48px;border-radius:10px}
+  .polje span{margin-top:12px;font-size:12px}
+  .marker{top:0;font-size:16px;padding:5px 12px}
+  .plo-prasak{top:48px;width:40px;height:40px;margin-left:-20px}
+  .plo-plus{font-size:20px;top:0}
+  .pl-blok{padding:8px 12px}
+  .pl-naslov{font-size:12px}
+  .pitanje{font-size:clamp(17px,2.15vw,28px);line-height:1.25;margin:4px 0 8px}
+  .opcije{gap:8px}
+  .opcija{padding:7px 10px;font-size:clamp(15px,1.7vw,22px);border-radius:11px;gap:8px}
+  .pl-blok .opcija{padding:7px 10px;font-size:clamp(15px,1.7vw,22px)}
+  .status-veliki{font-size:clamp(15px,1.7vw,20px);margin-top:6px;min-height:1.2em}
+  .poj-pod{margin:4px 0 2px;gap:8px}
+  .stat{padding:4px 10px;font-size:15px}
+  .poj-plus{font-size:18px;top:-4px}
+  .red-natj{margin-bottom:4px}
+  .chip{padding:5px 10px;font-size:14px}
+  .chip .emoji{font-size:17px}
+  .pon-pod{font-size:17px;margin-bottom:6px}
+  .pon-iznos{font-size:30px;margin:4px 0}
+  .ponuda-kartica{padding:10px}
+  .ponuda-kartica .pon-koraci{font-size:15px}
+  .pobjednik{font-size:40px;margin:6px 0 2px}
+  .pod-pobjednik{font-size:20px;margin-bottom:6px}
+  .kraj-iznos{font-size:20px;margin:4px 0 8px}
+  table{font-size:15px;margin:4px 0 8px}
+  th,td{padding:4px 8px}
+  .fl-pruga{margin:6px 0 4px}
+  .reveal{margin-top:6px;padding:6px 10px;font-size:17px}
+  .fp-ekipa{gap:8px;margin:4px 0 6px}
+  .fp-gumb{padding:8px 12px;font-size:16px}
+  .fp-gumbi{gap:8px;margin-top:6px}
+  .pravila{font-size:12px;margin-top:8px;padding-top:8px;line-height:1.4}
+  .lobby-grid{gap:14px}
+  .qr-wrap{width:170px;height:170px}
+  .postavke{margin:6px 0 8px;gap:8px}
+  .glavni{padding:10px 16px;font-size:18px;margin-top:4px}
+  .popis{min-height:36px;gap:6px;margin-bottom:6px}
+}
+/* ---- mobitel u landscapeu kao TV ekran (npr. 915x412 CSS): još kompaktnije ---- */
+@media (max-height: 470px) {
+  main{padding:3px 14px 4px}
+  header{margin-bottom:2px}
+  h1{font-size:18px}
+  .panel{padding:7px 14px}
+  .vrh{gap:6px}
+  .timer{font-size:30px}
+  .faza-naslov{font-size:15px}
+  .ime-aktivni{font-size:20px}
+  .staza{height:104px;margin:0 40px 0}
+  .pruga{top:48px}
+  .polje .tocka{width:32px;height:32px;margin-top:36px;border-radius:8px}
+  .polje span{margin-top:8px;font-size:10px}
+  .marker{top:0;font-size:13px;padding:3px 8px}
+  .plo-prasak{top:36px;width:32px;height:32px;margin-left:-16px}
+  .plo-plus{font-size:16px}
+  .pl-blok{padding:5px 10px}
+  .pl-naslov{font-size:11px}
+  .pitanje{font-size:16px;line-height:1.2;margin:2px 0 5px}
+  .opcije{gap:5px}
+  .opcija{padding:5px 8px;font-size:14px;gap:6px}
+  .pl-blok .opcija{padding:5px 8px;font-size:14px}
+  .status-veliki{font-size:14px;margin-top:4px;min-height:1.1em}
+  .poj-pod{margin:2px 0;gap:5px}
+  .stat{padding:3px 8px;font-size:12px}
+  .chip{padding:3px 7px;font-size:12px}
+  .pon-iznos{font-size:24px}
+  .pon-pod{font-size:14px;margin-bottom:4px}
+  .fp-ekipa{margin:2px 0 4px}
+  .kraj-iznos{font-size:16px;margin:2px 0 5px}
+  .pobjednik{font-size:30px;margin:2px 0}
+  .pod-pobjednik{font-size:16px;margin-bottom:4px}
+  table{font-size:12px;margin:2px 0 4px}
+  th,td{padding:2px 6px}
+  .fl-pruga{margin:4px 0 3px}
+  .reveal{margin-top:4px;padding:5px 8px;font-size:14px}
+  .pravila{display:none}
+  .qr-wrap{width:120px;height:120px}
+  .glavni{padding:8px 12px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -460,12 +593,25 @@ setInterval(() => {
 }, 100);
 
 // ---------------- pomoćno crtanje ----------------
+/** Kratko dodijeli CSS klasu animacije (i skini je nakon ms). */
+function animiraj(el, klasa, ms) {
+  if (!el) return;
+  el.classList.remove(klasa);
+  void el.offsetWidth;
+  el.classList.add(klasa);
+  if (ms) setTimeout(() => { try { el.classList.remove(klasa); } catch (e) { } }, ms);
+}
+
 function crtajOpcije(boxId, opts, stanje) {
   stanje = stanje || {};
   const box = $(boxId);
-  box.innerHTML = "";
   const net = stanje.netocni || [];
   const imaTocan = stanje.tocan !== null && stanje.tocan !== undefined;
+  const kljuc = JSON.stringify([opts || [], imaTocan ? stanje.tocan : -1, net]);
+  if (box._kljuc === kljuc) return;   // ne rebuildaj bez razlike (da se animacije ne restartaju)
+  box._kljuc = kljuc;
+  box.classList.toggle("otkriveno", imaTocan);
+  box.innerHTML = "";
   (opts || []).forEach((o, i) => {
     const d = document.createElement("div");
     d.className = "opcija";
@@ -496,6 +642,8 @@ function crtajStazuPolja() {
     polja.appendChild(d);
   }
 }
+
+let plZadnjiPitTekst = "";
 
 function ploPrasak(koji, poz) {
   const staza = $("pl-staza");
@@ -631,15 +779,40 @@ function renderLobby(st) {
 }
 
 // ---------- 1. pojedinačna igra ----------
+let pojZadnjiPit = "", pojZadnjiTocnih = -1, pojZadnjiFb = "", pojZadnjiAktivni = "";
+function pojPlus() {
+  const pod = document.querySelector("#pojed .poj-pod");
+  const z = $("poj-zarada");
+  if (!pod || !z) return;
+  const el = document.createElement("span");
+  el.className = "poj-plus";
+  el.textContent = "+500 €";
+  el.style.left = (z.offsetLeft + z.offsetWidth / 2) + "px";
+  pod.appendChild(el);
+  setTimeout(() => { try { el.remove(); } catch (e) { } }, 1150);
+}
+
 function renderPojed(st) {
   const p = st.igraci.find(x => x.id === st.aktivni);
   const ime = p ? p.ime : "?";
   $("poj-ime").textContent = ime.toUpperCase();
+  if (st.aktivni !== pojZadnjiAktivni) { pojZadnjiAktivni = st.aktivni; pojZadnjiTocnih = -1; pojZadnjiFb = ""; }
   const pit = st.pitanje || { q: "…", opts: [] };
-  $("poj-pitanje").textContent = pit.q;
+  const pitKljuc = (st.aktivni || "") + "|" + (pit.id || "") + "|" + (pit.q || "");
+  if (pitKljuc !== pojZadnjiPit) {
+    pojZadnjiPit = pitKljuc;
+    $("poj-pitanje").textContent = pit.q;
+    animiraj($("poj-pitanje"), "ulaz", 650);
+  }
   crtajOpcije("poj-opcije", pit.opts);
   $("poj-tocnih").textContent = "✅ " + st.pojed.tocnih + " točnih";
   $("poj-zarada").textContent = "💰 " + novac(st.pojed.tocnih * 500);
+  if (pojZadnjiTocnih >= 0 && st.pojed.tocnih > pojZadnjiTocnih) {
+    animiraj($("poj-tocnih"), "skok", 500);
+    animiraj($("poj-zarada"), "skok", 500);
+    pojPlus();
+  }
+  pojZadnjiTocnih = st.pojed.tocnih;
   const z = st.pojed.zadnji;
   let fb = "", fbk = "stat";
   if (z) {
@@ -647,8 +820,13 @@ function renderPojed(st) {
     else if (z.odabrano === null || z.odabrano === undefined) { fb = "⏭ Preskočeno"; fbk += " crveno"; }
     else { fb = "❌ Netočno"; fbk += " crveno"; }
   }
-  $("poj-feedback").textContent = fb;
-  $("poj-feedback").className = fbk;
+  const fbEl = $("poj-feedback");
+  fbEl.textContent = fb;
+  fbEl.className = fbk;
+  if (fb !== pojZadnjiFb) {
+    if (fb) animiraj(fbEl, fbk.indexOf("zeleno") >= 0 ? "pop" : "tres", 650);
+    pojZadnjiFb = fb;
+  }
   tajmer("poj-timer", st.preostalo);
 
   const red = $("poj-red"); red.innerHTML = "";
@@ -669,10 +847,15 @@ function renderPojed(st) {
 // ---------- 2. ponuda ----------
 const PON_NAZIV = { niza: "NIŽU PONUDU", srednja: "OSVOJENI IZNOS", visa: "VIŠU PONUDU" };
 const PON_PREDNOST = { niza: 4, srednja: 3, visa: 2 };
+let ponZadnjiAktivni = "";
 function renderPonuda(st) {
   const p = st.igraci.find(x => x.id === st.aktivni);
   const ime = p ? p.ime : "?";
   const o = st.ponuda || { zarada: 0, niza: 0, srednja: 0, visa: 0 };
+  if (st.aktivni !== ponZadnjiAktivni || st.faza !== prethodnaFaza) {
+    ponZadnjiAktivni = st.aktivni;
+    animiraj(document.querySelector("#ponuda .ponude"), "ulaz", 900);
+  }
   $("pon-ime").textContent = ime.toUpperCase();
   $("pon-zarada").textContent = novac(o.zarada);
   $("pon-iznos-niza").textContent = novac(o.niza);
@@ -712,7 +895,12 @@ function renderPloca(st) {
   osvjeziPlocuAnimaciju(pl, (st.aktivni || "") + "|" + (pl.runda || 0));
 
   const pit = pl.pit || { q: "…", opts: [] };
-  $("pl-pit").textContent = pit.q;
+  const plPitKljuc = (st.aktivni || "") + "|" + (pl.runda || 0) + "|" + (pit.q || "");
+  if (plPitKljuc !== plZadnjiPitTekst) {
+    plZadnjiPitTekst = plPitKljuc;
+    $("pl-pit").textContent = pit.q;
+    animiraj($("pl-pit"), "ulaz", 650);
+  }
 
   const tijekom = pl.potfaza === "pitanja";
   const rez = pl.rezultat || {};
@@ -817,6 +1005,7 @@ function renderFprip(st) {
 }
 
 // ---------- 4a. završna — ekipa ----------
+let feZadnjiPit = "", feZadnjiFb = "", feZadnjiKoraci = -1;
 function renderFekipa(st) {
   const fin = st.final || {};
   const pit = st.pitanje || { q: "…", opts: [] };
@@ -831,14 +1020,22 @@ function renderFekipa(st) {
     if (z.tocno) { fb = "✅ Točno! (" + z.ime + ")"; fbk += " zeleno"; }
     else { fb = "❌ Netočno (" + z.ime + ") — točno: " + (L[z.tocan] || "?"); fbk += " crveno"; }
   }
-  $("fe-feedback").textContent = fb;
-  $("fe-feedback").className = fbk;
-  $("fe-pitanje").textContent = pit.q;
+  const feFbEl = $("fe-feedback");
+  feFbEl.textContent = fb;
+  feFbEl.className = fbk;
+  if (fb !== feZadnjiFb) {
+    if (fb) animiraj(feFbEl, fbk.indexOf("zeleno") >= 0 ? "pop" : "tres", 650);
+    feZadnjiFb = fb;
+  }
+  if ((fin.koraci || 0) !== feZadnjiKoraci) { if (feZadnjiKoraci >= 0 && (fin.koraci || 0) > feZadnjiKoraci) animiraj($("fe-koraci"), "skok", 500); feZadnjiKoraci = fin.koraci || 0; }
+  const feKljuc = (fin.redni !== undefined ? fin.redni : "") + "|" + (pit.q || "");
+  if (feKljuc !== feZadnjiPit) { feZadnjiPit = feKljuc; $("fe-pitanje").textContent = pit.q; animiraj($("fe-pitanje"), "ulaz", 650); }
   crtajOpcije("fe-opcije", pit.opts);
   procitaj("fe|" + fin.redni, dijeloviPitanja(pit, ""));
 }
 
 // ---------- 4b. završna — lovac ----------
+let flZadnjiPit = "";
 function renderFlovac(st) {
   const fin = st.final;
   $("fl-timer").textContent = "";
@@ -846,7 +1043,8 @@ function renderFlovac(st) {
   $("fl-brojac").textContent = "LOVAC " + fin.lovac_poz + " / " + fin.koraci;
   $("fl-punjenje").style.width = Math.min(100, fin.koraci ? (fin.lovac_poz / fin.koraci * 100) : 0) + "%";
   const pit = fin.pit || { q: "…", opts: [] };
-  $("fl-pitanje").textContent = pit.q;
+  const flKljuc = (fin.redni !== undefined ? fin.redni : "") + "|" + (fin.potfaza || "") + "|" + (pit.q || "");
+  if (flKljuc !== flZadnjiPit) { flZadnjiPit = flKljuc; $("fl-pitanje").textContent = pit.q; animiraj($("fl-pitanje"), "ulaz", 650); }
   $("fl-push").textContent = "";
   let stanje = {}, status = "";
   const rev = $("fl-reveal");
@@ -874,6 +1072,7 @@ function renderFlovac(st) {
       status = "❌ Lovac promašio → " + (ekipaOdg ? "❌ ekipa netočno" : "⌛ ekipa nije odgovorila") + " → LOVAC " + fin.lovac_poz + " / " + fin.koraci;
     }
     stanje = { tocan: rz.tocan, netocni: net };
+    if (rev.hidden) animiraj(rev, "ulaz", 600);
     rev.hidden = false;
     rev.textContent = status;
   }
