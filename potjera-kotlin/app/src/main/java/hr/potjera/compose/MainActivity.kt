@@ -1,10 +1,11 @@
 package hr.potjera.compose
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -14,6 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 /** Ekrani nove Kotlin + Jetpack Compose aplikacije Potjera. */
 sealed interface Ekran {
@@ -30,6 +34,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = Tts(this)
+        // Imersivni način: preko cijelog ekrana, bez trake stanja i navigacijske trake.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = AndroidColor.TRANSPARENT
+        window.navigationBarColor = AndroidColor.TRANSPARENT
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        sakrijSistemkeTrake()
+
         setContent {
             PotjeraTheme {
                 val tv = remember { jeTvUredjaj(this) }
@@ -41,18 +52,20 @@ class MainActivity : ComponentActivity() {
                     ekran = Ekran.Menu
                 }
 
-                Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding(), color = StudioCrna) {
+                Surface(modifier = Modifier.fillMaxSize(), color = StudioCrna) {
                     when (ekran) {
-                        Ekran.Menu -> MenuEkran(
-                            tv = tv,
-                            onSolo = {
-                                solo = SoloStanje(applicationContext.assets, tts)
-                                ekran = Ekran.Solo
-                            },
-                            onHost = { ekran = Ekran.Host },
-                            onJoin = { ekran = Ekran.Join },
-                            onRemote = { ekran = Ekran.RemoteTv }
-                        )
+                        Ekran.Menu -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                            MenuEkran(
+                                tv = tv,
+                                onSolo = {
+                                    solo = SoloStanje(applicationContext.assets, tts)
+                                    ekran = Ekran.Solo
+                                },
+                                onHost = { ekran = Ekran.Host },
+                                onJoin = { ekran = Ekran.Join },
+                                onRemote = { ekran = Ekran.RemoteTv }
+                            )
+                        }
                         Ekran.Solo -> {
                             val st = solo
                             if (st != null) {
@@ -62,13 +75,38 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        Ekran.Host -> HostEkran(tts) { ekran = Ekran.Menu }
-                        Ekran.Join -> JoinEkran(tts) { ekran = Ekran.Menu }
-                        Ekran.RemoteTv -> RemoteTvEkran(tts, tv) { ekran = Ekran.Menu }
+                        Ekran.Host -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                            HostEkran(tts) { ekran = Ekran.Menu }
+                        }
+                        Ekran.Join -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                            JoinEkran(tts) { ekran = Ekran.Menu }
+                        }
+                        Ekran.RemoteTv -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                            RemoteTvEkran(tts, tv) { ekran = Ekran.Menu }
+                        }
                     }
                 }
             }
         }
+    }
+
+    private fun sakrijSistemkeTrake() {
+        try {
+            WindowInsetsControllerCompat(window, window.decorView).apply {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+        } catch (_: Exception) { }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) sakrijSistemkeTrake()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sakrijSistemkeTrake()
     }
 
     override fun onDestroy() {

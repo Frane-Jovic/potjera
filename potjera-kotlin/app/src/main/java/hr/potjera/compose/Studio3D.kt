@@ -27,6 +27,7 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * 3D studio "Potjera" u OpenGL ES 2.0 (bez vanjskih biblioteka):
@@ -50,7 +51,8 @@ data class Stanje3D(
     val igPoz: Int = 0,
     val lovPoz: Int = 0,
     val lovacPoz: Int = 0,
-    val koraci: Int = 1
+    val koraci: Int = 1,
+    val centrirano: Boolean = false   // scena točno u sredini kadra (npr. 3D panel na početnom ekranu u landscapeu)
 )
 
 /** Compose komponenta: GLSurfaceView s 3D studijom. */
@@ -132,6 +134,8 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
     private var vboEkran = 0
     private var tekstura = 0
     private var proj = Mat4.identitet()
+    @Volatile private var omjer = 1.78f
+    @Volatile private var portret = false
 
     init {
         synchronized(zakljucavanje) {
@@ -194,7 +198,12 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         GLES20.glViewport(0, 0, width, height)
-        proj = Mat4.perspektiva(40f, width.toFloat() / height.coerceAtLeast(1).toFloat(), 0.1f, 60f)
+        val a = width.toFloat() / height.coerceAtLeast(1).toFloat()
+        omjer = a
+        portret = a < 1f
+        // Portret (telefon uspravno): širi okomiti FOV da cijela pozornica stane u širinu;
+        // landscape (TV / telefon vodoravno): malo širi FOV i scena podignuta iznad HUD-a.
+        proj = Mat4.perspektiva(if (portret) 60f else 48f, a, 0.1f, 90f)
     }
 
     override fun onDrawFrame(gl: GL10?) {
@@ -203,25 +212,46 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
         val t = (SystemClock.uptimeMillis() % 100000L) / 1000f
-        // Kamera: blago njiše lijevo-desno i gore-dolje
-        val eye = floatArrayOf(0.25f + sin(t * 0.25f) * 0.16f, 2.1f + sin(t * 0.4f) * 0.04f, 6.9f)
-        val pogledM = Mat4.pogled(eye, floatArrayOf(0.25f, 1.32f, -0.4f), floatArrayOf(0f, 1f, 0f))
-        val vp = Mat4.umnozi(proj, pogledM)
+        // Kamera: blago njiše lijevo-desno i gore-dolje; prilagođena omjeru ekrana.
+        val vp: FloatArray
+        if (portret) {
+            // Portret: kamera dalje da ploča (sužena na bx) i voditelj stanu u širinu ekrana.
+            val a = omjer.coerceIn(0.32f, 0.98f)
+            val d = (2.3f / (tan(Math.toRadians(30.0)).toFloat() * a)).coerceIn(8.0f, 15.5f)
+            val eye = floatArrayOf(0.2f + sin(t * 0.25f) * 0.08f, 2.36f + sin(t * 0.4f) * 0.03f, 1.2f + d)
+            val pogledM = Mat4.pogled(eye, floatArrayOf(0.2f, 1.8f, -0.4f), floatArrayOf(0f, 1f, 0f))
+            // Scena je u gornjem dijelu ekrana (donji dio prekriva HUD s pitanjem i odgovorima).
+            // Kod ploče i ljestvice scena je još malo više da se pločice i kugle vide iznad HUD-a.
+            val pomak = if (s.centrirano) 0f else if (s.nacin == Nacin3D.EKRAN) 0.14f else 0.30f
+            vp = Mat4.umnozi(Mat4.umnozi(Mat4.translacija(0f, pomak, 0f), proj), pogledM)
+        } else if (s.centrirano) {
+            // Landscape s HUD panelom desno: studio je lijevo u kadru, kamera dalje da stane cijela ploča.
+            val a = omjer.coerceIn(1f, 3f)
+            val d = (6.33f / (tan(Math.toRadians(24.0)).toFloat() * a)).coerceIn(6.0f, 12f)
+            val eye = floatArrayOf(0.25f + sin(t * 0.25f) * 0.12f, 2.35f + sin(t * 0.4f) * 0.03f, 1.2f + d)
+            val pogledM = Mat4.pogled(eye, floatArrayOf(0.25f, 1.95f, -0.4f), floatArrayOf(0f, 1f, 0f))
+            vp = Mat4.umnozi(Mat4.umnozi(Mat4.translacija(-0.30f, 0f, 0f), proj), pogledM)
+        } else {
+            val eye = floatArrayOf(0.25f + sin(t * 0.25f) * 0.16f, 2.35f + sin(t * 0.4f) * 0.04f, 6.9f)
+            val pogledM = Mat4.pogled(eye, floatArrayOf(0.25f, 1.95f, -0.4f), floatArrayOf(0f, 1f, 0f))
+            vp = Mat4.umnozi(Mat4.umnozi(Mat4.translacija(0f, 0.45f, 0f), proj), pogledM)
+        }
 
         GLES20.glUseProgram(programBoja)
 
-        // Pod studija
-        crtaj(vp, vboPod, 6, Mat4.umnozi(Mat4.translacija(0f, 0f, -1f), Mat4.skala(20f, 1f, 15f)), 0.035f, 0.06f, 0.18f)
+        // Pod studija (velik da pokrije cijeli kadar i u portretu s udaljenom kamerom)
+        crtaj(vp, vboPod, 6, Mat4.umnozi(Mat4.translacija(0f, 0f, -1f), Mat4.skala(40f, 1f, 40f)), 0.035f, 0.06f, 0.18f)
         // Pozornica (blago uzdignuta ploha)
         crtaj(vp, vboPod, 6, Mat4.umnozi(Mat4.translacija(0.3f, 0.006f, -0.2f), Mat4.skala(7.4f, 1f, 3.9f)), 0.055f, 0.095f, 0.3f)
         // Stražnji zid
-        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(0.6f, 2.6f, -3.95f), Mat4.skala(18f, 6.2f, 0.2f)), 0.025f, 0.035f, 0.11f)
+        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(0.6f, 3.4f, -4.05f), Mat4.skala(32f, 14f, 0.2f)), 0.025f, 0.035f, 0.11f)
         // Okvir velikog ekrana
         crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(0.75f, 2.55f, -3.66f), Mat4.skala(5.32f, 2.82f, 0.1f)), 0.1f, 0.24f, 0.68f)
 
-        // Govornica
-        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(-2.5f, 0.4f, -1f), Mat4.skala(1.15f, 0.8f, 0.42f)), 0.05f, 0.08f, 0.27f)
-        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(-2.5f, 0.83f, -1f), Mat4.skala(1.22f, 0.06f, 0.5f)), 0.88f, 0.64f, 0.18f)
+        // Govornica (u portretu bliže sredini da stane u uži kadar)
+        val hx = if (portret) -2.0f else -2.5f
+        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(hx, 0.4f, -1f), Mat4.skala(1.15f, 0.8f, 0.42f)), 0.05f, 0.08f, 0.27f)
+        crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(hx, 0.83f, -1f), Mat4.skala(1.22f, 0.06f, 0.5f)), 0.88f, 0.64f, 0.18f)
 
         // Voditelj
         crtajVoditelja(vp, t)
@@ -261,7 +291,8 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
     private fun crtajVoditelja(vp: FloatArray, t: Float) {
         val bob = sin(t * 1.5f) * 0.018f
         val sway = sin(t * 0.6f) * 6f
-        val h = Mat4.umnozi(Mat4.translacija(-2.5f, bob, -1.6f), Mat4.rotY(sway))
+        val hx = if (portret) -2.0f else -2.5f
+        val h = Mat4.umnozi(Mat4.translacija(hx, bob, -1.6f), Mat4.rotY(sway))
         val odijeloR = 0.07f; val odijeloG = 0.11f; val odijeloB = 0.27f
         val kozaR = 0.9f; val kozaG = 0.71f; val kozaB = 0.56f
 
@@ -304,8 +335,9 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
 
     private fun crtajPlocu(vp: FloatArray, s: Stanje3D, t: Float) {
         val n = 8
-        val sirina = 0.72f
-        val razmak = 0.16f
+        val bx = if (portret) 0.55f else 1f   // u portretu sužena ploča da stane u uži kadar
+        val sirina = 0.72f * bx
+        val razmak = 0.16f * bx
         val ukupno = n * sirina + (n - 1) * razmak
         val x0 = 0.3f - ukupno / 2f + sirina / 2f
         val bob = sin(t * 2.2f) * 0.045f
@@ -315,7 +347,7 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
             val ig = i == s.igPoz
             val lov = i == s.lovPoz
             // baza pločice
-            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.04f, 1.2f), Mat4.skala(sirina + 0.06f, 0.08f, 0.72f)), 0.02f, 0.04f, 0.14f)
+            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.04f, 1.2f), Mat4.skala(sirina + 0.06f * bx, 0.08f, 0.72f)), 0.02f, 0.04f, 0.14f)
             val boja = when {
                 ig && lov -> floatArrayOf(0.95f, 0.72f, 0.16f)
                 ig -> floatArrayOf(1.0f, 0.55f, 0.1f)
@@ -325,17 +357,19 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
             }
             crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.18f, 1.2f), Mat4.skala(sirina, 0.2f, 0.66f)), boja[0], boja[1], boja[2])
             // kugle: zelena = igrač, crvena = Lovac (ako su na istom polju, razdvojene)
-            val pomak = if (ig && lov) 0.17f else 0f
-            if (ig) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x - pomak, 0.56f + bob, 1.2f), Mat4.skala(0.17f, 0.17f, 0.17f)), 0.2f, 0.95f, 0.5f)
-            if (lov) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x + pomak, 0.56f - bob, 1.2f), Mat4.skala(0.18f, 0.18f, 0.18f)), 1.0f, 0.22f, 0.2f)
+            val pomak = if (ig && lov) 0.17f * bx else 0f
+            val rK = 0.17f * (if (bx < 1f) 0.8f else 1f)
+            if (ig) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x - pomak, 0.56f + bob, 1.2f), Mat4.skala(rK, rK, rK)), 0.2f, 0.95f, 0.5f)
+            if (lov) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x + pomak, 0.56f - bob, 1.2f), Mat4.skala(rK * 1.06f, rK * 1.06f, rK * 1.06f)), 1.0f, 0.22f, 0.2f)
         }
     }
 
     private fun crtajLjestvicu(vp: FloatArray, s: Stanje3D, t: Float) {
         val cilj = s.koraci.coerceAtLeast(1)
         val n = (cilj + 1).coerceAtMost(48)
-        val lijevo = -2.85f
-        val desno = 3.45f
+        val bx = if (portret) 0.55f else 1f
+        val lijevo = 0.3f + (-2.85f - 0.3f) * bx
+        val desno = 0.3f + (3.45f - 0.3f) * bx
         val ukupno = desno - lijevo
         val korak = ukupno / n
         val razmak = minOf(0.07f, korak * 0.16f)
@@ -431,6 +465,8 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
             textAlign = Paint.Align.CENTER
             setShadowLayer(18f, 0f, 6f, 0x88000000.toInt())
         }
+        // Smanji veliki iznos ako je tekst preširok (npr. „Osvojio/la si 2.500 €“).
+        while (ip.textSize > 56f && ip.measureText(s.iznos) > w - 90f) ip.textSize -= 6f
         c.drawText(s.iznos, w / 2f, 362f, ip)
 
         // Podtekst (pozicija / koraci)
