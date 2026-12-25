@@ -8,82 +8,91 @@
 <meta name="theme-color" content="#101522">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:dark;--bg:#101522;--panel:#1b2435;--muted:#aab6ca;--accent:#f2c14e;--green:#2ca66f;--red:#e74c3c}
+:root{color-scheme:dark;--noc:#040a1f;--ploca:#0a1746;--rub:#2b4db3;--muted:#a9bbe8;--zlato:#ffc83d;--plava:#1f6bff;--plava2:#0b3bb0;--crvena:#e3212f;--crvena2:#8d0c17;--zelena:#14a85c;
+  --hex:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:linear-gradient(160deg,#101522,#17243a);color:#f4f6fb;font:17px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#fff;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:
+  radial-gradient(ellipse 80% 55% at 50% -8%,#2a55d955,transparent 70%),
+  radial-gradient(ellipse 60% 40% at 50% 108%,#1f6bff33,transparent 70%),
+  repeating-conic-gradient(from 0deg at 50% -20%,#ffffff05 0 4deg,transparent 4deg 12deg),
+  var(--noc);background-attachment:fixed}
+h1{margin:0;font-weight:900;font-style:italic;letter-spacing:.22em;text-transform:uppercase;background:linear-gradient(180deg,#fff 35%,#8fb2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{background:linear-gradient(180deg,#0d1c55e6,#061033e6);border:1px solid var(--rub);border-radius:18px;box-shadow:0 0 0 4px #0a174680,0 20px 50px #000a,inset 0 1px 0 #ffffff22}
+.glavni{border:0;border-radius:40px;font-weight:900;letter-spacing:.06em;background:linear-gradient(180deg,#ffe28a,#ffc83d 50%,#e29a00);color:#251800;width:100%;cursor:pointer;box-shadow:0 6px 18px #ffc83d44,inset 0 2px 0 #fff8}
+.glavni:disabled{opacity:.35;cursor:default;box-shadow:none}
+.badge{display:inline-block;border:1px solid var(--rub);background:var(--ploca);border-radius:999px;color:var(--muted);font-weight:700;white-space:nowrap}
+input,select{background:#0a1746;color:#fff;border:1px solid var(--rub)}
+
+body{font-size:17px}
 main{max-width:520px;margin:auto;padding:14px 14px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-h1{font-size:24px;margin:0;letter-spacing:2px}
-.badge{background:#26334a;border:1px solid #465875;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
-.badge.ok{border-color:#43d49a;color:#7df0bd}
-.badge.bad{border-color:var(--red);color:#ff8f8f}
-.panel{background:var(--panel);border:1px solid #334158;border-radius:18px;padding:18px;box-shadow:0 14px 35px #0004}
+h1{font-size:24px}
+.badge{padding:4px 12px;font-size:13px}.badge.ok{border-color:#3fd68c;color:#72f0ae}.badge.bad{border-color:var(--crvena);color:#ff8b93}
+.panel{padding:18px}
 h2{margin:0 0 12px;font-size:20px}
 label{display:block;color:var(--muted);font-size:14px;margin-bottom:10px}
-input{width:100%;background:#26334a;color:#fff;border:1px solid #536783;border-radius:12px;padding:14px;font-size:19px;margin-top:4px}
+input{width:100%;border-radius:12px;padding:14px;font-size:19px;margin-top:4px}
 input#kod{text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800}
 .uloga{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.izbor{border:2px solid #465875;background:#26334a;color:#fff;border-radius:14px;padding:14px 8px;font-size:17px;font-weight:700;cursor:pointer}
-.izbor.aktivan{border-color:var(--accent);background:#3d3316;color:var(--accent)}
-.glavni{border:0;border-radius:14px;padding:18px;font-weight:800;background:var(--accent);color:#1a1a1a;font-size:20px;width:100%;cursor:pointer;margin-top:6px}
-.glavni:disabled{opacity:.4}
-.sekundarni{border:1px solid #536783;background:#34445e;color:#fff;border-radius:12px;padding:13px 16px;font-size:16px;width:100%;margin-top:12px;cursor:pointer}
-.greska{color:#ff8f8f;min-height:22px;margin-top:10px;font-size:14px}
+.izbor{border:2px solid var(--rub);background:var(--ploca);color:#fff;border-radius:14px;padding:14px 8px;font-size:17px;font-weight:800;cursor:pointer}
+.izbor.aktivan{background:var(--plava);border-color:#fff}
+#ul-lovac.aktivan{background:var(--crvena)}
+.glavni{padding:17px;font-size:20px;margin-top:6px}
+.sekundarni{border:1px solid var(--rub);background:var(--ploca);color:#fff;border-radius:30px;padding:13px 16px;font-size:16px;width:100%;margin-top:12px;cursor:pointer}
+.greska{color:#ff8b93;min-height:22px;margin-top:10px;font-size:14px}
 .muted{color:var(--muted);font-size:14px}
 .popis{display:flex;flex-direction:column;gap:8px;margin:12px 0}
-.clan{display:flex;align-items:center;gap:8px;background:#26334a;border:1px solid #465875;border-radius:12px;padding:10px 12px;font-weight:600}
-.clan.lovac{border-color:var(--red);background:#3a2026}
-.clan.ja{outline:2px solid var(--accent)}
+.clan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#132a75;border:1px solid var(--rub);border-radius:12px;padding:10px 12px;font-weight:600}
+.clan.lovac{border-color:var(--crvena);background:#4a0a12}
+.clan.ja{outline:2px solid var(--zlato)}
 .clan small{color:var(--muted);font-weight:400;margin-left:auto}
 .ja{font-size:18px;font-weight:700;margin-bottom:6px}
-
 .vrh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-#z-naslov{color:var(--accent);font-weight:800;font-size:16px;letter-spacing:.5px}
-#z-timer{font-size:34px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
-#z-timer.malo{color:var(--red)}
-.pod{font-size:15px;font-weight:700;color:var(--muted);margin-bottom:10px}
-#z-tekst{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:14px}
-.opcije{display:grid;grid-template-columns:1fr;gap:10px}
-.opcija{display:flex;align-items:center;gap:12px;background:#26334a;border:2px solid #465875;border-radius:14px;padding:14px;font-size:19px;color:#fff;text-align:left;cursor:pointer;width:100%;min-height:64px}
-.opcija .slovo{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#34445e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
-.opcija:disabled{opacity:.45}
-.opcija.odabrano{opacity:1;border-color:var(--accent);background:#3d3316}
-.poruka{margin-top:12px;min-height:24px;font-weight:700;color:#7df0bd}
-
-.pon-gumb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border:2px solid #465875;background:#26334a;color:#fff;border-radius:16px;padding:16px 12px;margin-bottom:12px;cursor:pointer}
-.pon-gumb .pon-vrsta{font-size:14px;font-weight:800;letter-spacing:1px;color:var(--muted)}
-.pon-gumb .pon-iznos{font-size:30px;font-weight:900;color:var(--accent)}
-.pon-gumb.niza{border-color:#3d9a72}
-.pon-gumb.visa{border-color:#a85555}
-.pon-gumb.odabrano{background:#3d3316;border-color:var(--accent)}
-.pon-gumb:disabled{opacity:.4}
-
+#z-naslov{font-weight:900;font-size:15px;letter-spacing:.08em;color:var(--muted)}
+#z-timer{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;min-width:2.3em;text-align:center;border:2px solid var(--rub);border-radius:12px;background:#02061a}
+#z-timer.malo{color:#ff5a66;border-color:var(--crvena)}
+.pod{font-size:15px;font-weight:700;color:var(--zlato);margin-bottom:10px;text-align:center}
+#z-tekst{font-size:21px;font-weight:700;line-height:1.35;text-align:center;margin-bottom:14px;padding:16px 24px;clip-path:var(--hex);background:linear-gradient(180deg,#15307f,#061038)}
+.opcije{display:grid;gap:10px}
+.opcija{animation:dolazak .3s ease-out backwards}.opcija:nth-child(2){animation-delay:.07s}.opcija:nth-child(3){animation-delay:.14s}
+@keyframes dolazak{from{transform:translateX(-24px);filter:brightness(2)}}
+.opcija{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 28px;border:0;clip-path:var(--hex);background:linear-gradient(180deg,#2450c4,#12308a 55%,#0b2064);color:#fff;font-family:inherit;font-size:19px;font-weight:700;text-align:left;cursor:pointer}
+.opcija .slovo{color:var(--zlato);font-weight:900}
+.opcija:active{filter:brightness(1.4)}
+.opcija:disabled{opacity:.4}
+.opcija.odabrano{opacity:1;background:linear-gradient(180deg,#ffe28a,#ffc83d 55%,#d18d00);color:#251800}
+.opcija.odabrano .slovo{color:#251800}
+.poruka{margin-top:12px;min-height:24px;font-weight:700;color:#72f0ae;text-align:center}
+.pon-gumb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border:0;clip-path:var(--hex);background:linear-gradient(180deg,#2450c4,#0b2064);color:#fff;padding:16px 24px;margin-bottom:10px;cursor:pointer}
+.pon-gumb.niza{background:linear-gradient(180deg,#18875a,#07402a)}
+.pon-gumb.visa{background:linear-gradient(180deg,#b02a3c,#56101c)}
+.pon-gumb .pon-vrsta{font-size:13px;font-weight:800;letter-spacing:.06em}
+.pon-gumb .pon-iznos{font-size:30px;font-weight:900}
+.pon-gumb.odabrano{opacity:1;background:linear-gradient(180deg,#ffe28a,#ffc83d 55%,#d18d00);color:#251800}
+.pon-gumb:disabled:not(.odabrano){opacity:.35}
+#pon-ponude{display:flex;flex-direction:column-reverse}
 .i-ikona{font-size:64px;text-align:center;margin:10px 0 4px}
 .i-naslov{font-size:26px;font-weight:900;text-align:center;margin-bottom:10px}
-.i-tekst{text-align:center;font-size:17px;color:#dfe7f5;margin-bottom:10px;line-height:1.4}
-
-.prijatelji{margin-top:16px;border-top:1px solid #334158;padding-top:12px}
+.i-tekst{text-align:center;line-height:1.4;margin-bottom:10px}
+.prijatelji{margin-top:16px;border-top:1px solid #2b4db366;padding-top:12px}
 .prijatelji h3{font-size:14px;color:var(--muted);margin:0 0 8px;letter-spacing:1px;text-transform:uppercase}
-.prijatelj{display:flex;align-items:center;gap:6px;background:#26334a;border:1px solid #465875;border-radius:12px;padding:5px 8px}
+.prijatelj{display:flex;align-items:center;gap:6px;background:#132a75;border:1px solid var(--rub);border-radius:12px;padding:5px 8px}
 .prijatelj .ime{flex:1;background:none;border:0;color:#fff;font-size:17px;font-weight:700;text-align:left;padding:6px 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mali{border:1px solid #536783;background:#34445e;color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.mali.dodaj{border-color:#2ca66f;color:#7df0bd}
-.mali.ukloni{border-color:#a85555;color:#ff9a9a}
-.u-sobi{color:#7df0bd;font-size:12px;font-weight:700;white-space:nowrap}
-.p-dodaj{display:flex;gap:8px;margin-top:8px}
-.p-dodaj input{margin-top:0;padding:11px;font-size:16px}
-.poruka2{margin-top:8px;min-height:20px;font-weight:700;color:#7df0bd;font-size:14px}
-.clan{flex-wrap:wrap}
-
+.mali{border:1px solid var(--rub);background:var(--ploca);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mali.dodaj{border-color:var(--zelena);color:#72f0ae}.mali.ukloni{border-color:#a85566;color:#ff9aa4}
+.u-sobi{color:#72f0ae;font-size:12px;font-weight:700;white-space:nowrap}
+.p-dodaj{display:flex;gap:8px;margin-top:8px}.p-dodaj input{margin-top:0;padding:11px;font-size:16px}
+.poruka2{margin-top:8px;min-height:20px;font-weight:700;color:#72f0ae;font-size:14px}
 #kraj-naslov{font-size:28px;font-weight:900;text-align:center;margin:10px 0}
 #kraj-pod{text-align:center;color:var(--muted);margin-bottom:10px}
-#kraj-iznos{text-align:center;font-size:19px;font-weight:800;color:var(--accent);margin-bottom:12px}
+#kraj-iznos{text-align:center;font-size:19px;font-weight:800;color:var(--zlato);margin-bottom:12px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>🔥 POTJERA</h1>
+    <h1>Potjera</h1>
     <span class="badge" id="veza">povezivanje…</span>
   </header>
 
@@ -141,6 +150,7 @@ input#kod{text-transform:uppercase;letter-spacing:6px;text-align:center;font-wei
   <section id="ponuda" class="panel" hidden>
     <h2>2️⃣ PONUDA LOVCA</h2>
     <div id="pon-pod" class="pod"></div>
+    <div id="pon-ponude">
     <button type="button" class="pon-gumb niza" id="pon-niza">
       <span class="pon-vrsta">NIŽA PONUDA · 4 koraka prednosti</span>
       <span class="pon-iznos" id="pon-iznos-niza">0 €</span>
@@ -153,6 +163,7 @@ input#kod{text-transform:uppercase;letter-spacing:6px;text-align:center;font-wei
       <span class="pon-vrsta">VIŠA PONUDA · 2 koraka prednosti</span>
       <span class="pon-iznos" id="pon-iznos-visa">0 €</span>
     </button>
+    </div>
     <div class="poruka" id="pon-poruka"></div>
   </section>
 
@@ -174,6 +185,7 @@ input#kod{text-transform:uppercase;letter-spacing:6px;text-align:center;font-wei
   </section>
 </main>
 
+<script src="/static/efekti.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -455,6 +467,7 @@ function odgovori(i) {
   poslanoKljuc = zadatakKljuc;
   poslaniIndex = i;
   posalji({ tip: "odgovor", opcija: i });
+  if (window.Efekti) Efekti.zvuk("odabir");
   [...$("z-opcije").children].forEach((b, j) => { b.disabled = true; b.classList.toggle("odabrano", j === i); });
   $("z-poruka").textContent = i < 0 ? "Preskočeno ⏭" : "Odgovor poslan ✅";
   $("z-preskoci").hidden = true;
@@ -462,8 +475,37 @@ function odgovori(i) {
 }
 $("z-preskoci").onclick = () => odgovori(-1);
 
+// ---------- zvukovi i animacije (samo ono što se tiče ovog igrača) ----------
+function efektiMobitel(a, b) {
+  if (!window.Efekti || !a || !joined) return;
+  const E = Efekti, novaFaza = a.faza !== b.faza, ja = b.igraci.find(p => p.id === token);
+  if (!ja) return;
+  const mojRed = b.aktivni === token, lovac = ja.uloga === "lovac";
+  const zujanje = v => { if (navigator.vibrate) navigator.vibrate(v); };
+  const odgovor = tocno => { E.zvuk(tocno ? "tocno" : "netocno"); E.bljesak(tocno ? "#14a85c" : "#e3212f"); };
+  if (b.faza === "lobby") return;
+  if (mojRed && b.faza === "pojed_pitanja" && (novaFaza || a.aktivni !== token)) { E.zvuk("start"); E.najava("TVOJ RED!"); zujanje([80, 60, 80]); }
+  else if (mojRed && b.faza === "pojed_pitanja" && a.pojed.redni !== b.pojed.redni && b.pojed.zadnji) odgovor(b.pojed.zadnji.tocno);
+  if (mojRed && b.faza === "pojed_ponuda" && novaFaza) { E.zvuk("ponuda"); zujanje(120); }
+  if (b.faza === "ploca" && a.faza === "ploca" && a.ploca.potfaza === "pitanja" && b.ploca.potfaza !== "pitanja" && b.ploca.rezultat) {
+    const r = b.ploca.rezultat;
+    if (mojRed) odgovor(r.igrac_odg === r.tocan);
+    else if (lovac && !b.lovac_ai) odgovor(r.lovac_odg === r.tocan);
+  }
+  if (mojRed && b.faza === "ploca_ishod" && novaFaza) {
+    if (b.ploca.ishod && b.ploca.ishod.tip === "prosao") { E.zvuk("prosao"); E.konfeti(); }
+    else { E.zvuk("uhvacen"); E.tresi(); zujanje(400); }
+  }
+  if (b.faza === "final_lovac" && b.final.potfaza === "pushback" && (novaFaza || a.final.potfaza !== "pushback") && b.finalisti.includes(token)) { E.zvuk("alarm"); zujanje([120, 60, 120]); }
+  if (b.faza === "kraj" && novaFaza) {
+    const dobio = b.pobjednik === "lovac" ? lovac : (!lovac && b.finalisti.includes(token));
+    if (dobio) { E.zvuk("pobjeda"); E.konfeti(); } else E.zvuk("uhvacen");
+  }
+}
+
 // ---------- render ----------
 function render(st) {
+  efektiMobitel(stZadnji, st);
   stZadnji = st;
   if (!joined) { prikazi("prijava"); return; }
   const ja = st.igraci.find(p => p.id === token) || null;

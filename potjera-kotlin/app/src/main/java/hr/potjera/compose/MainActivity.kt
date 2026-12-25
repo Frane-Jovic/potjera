@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Surface(modifier = Modifier.fillMaxSize(), color = StudioCrna) {
+                    Box(Modifier.fillMaxSize()) {
                     when (ekran) {
                         Ekran.Menu -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                             MenuEkran(
@@ -117,6 +118,9 @@ class MainActivity : ComponentActivity() {
                         Ekran.RemoteTv -> Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                             RemoteTvEkran(tts, tv) { ekran = Ekran.Menu }
                         }
+                    }
+                    // efekti za solo i dvoboj (ekipni način ih crta sam u tv.html)
+                    if (ekran == Ekran.Solo || ekran == Ekran.Dvoboj) EfektiSloj()
                     }
                 }
             }

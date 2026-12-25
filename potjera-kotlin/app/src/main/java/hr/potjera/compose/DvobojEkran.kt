@@ -581,6 +581,7 @@ private fun DvobojIgra(st: DvobojStanje, tv: Boolean) {
     }
     val aktivanTajmer = st.faza == DvobojStanje.PITANJE && st.timerKraj > 0
     val preostalo: Long = if (aktivanTajmer) ((st.timerKraj - sada + 999) / 1000).coerceAtLeast(0) else -1
+    LaunchedEffect(preostalo) { if (preostalo in 1L..5L) Zvukovi.sviraj(Zvukovi.Vrsta.TIK) }
     val petSek = st.faza == DvobojStanje.PITANJE && st.prviOdgovor >= 0
     val timerTekst = if (preostalo < 0) "--:--" else (if (petSek) "⚡ " else "") + vrijemeTekst(preostalo)
     val timerBoja = when {

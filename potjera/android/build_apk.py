@@ -119,7 +119,7 @@ for ln in badging.splitlines():
         print("  ", ln, flush=True)
 with zipfile.ZipFile(OUT_APK) as z:
     imena = z.namelist()
-    for potrebno in ("classes.dex", "assets/kviz_podaci.json", "assets/tv.html", "assets/igrac.html",
+    for potrebno in ("classes.dex", "assets/kviz_podaci.json", "assets/tv.html", "assets/igrac.html", "assets/efekti.js",
                      "assets/index.html", "assets/sw.js", "assets/manifest.webmanifest",
                      "assets/icon-192.png", "assets/icon-512.png", "AndroidManifest.xml"):
         assert potrebno in imena, "NEDOSTAJE u APK: " + potrebno
