@@ -313,6 +313,7 @@ private fun SoloIgraEkran(st: SoloStanje, tv: Boolean) {
     }
 
     val preostalo: Long = if (st.timerKraj > 0) ((st.timerKraj - sada + 999) / 1000).coerceAtLeast(0) else -1
+    LaunchedEffect(preostalo) { if (preostalo in 1L..5L) Zvukovi.sviraj(Zvukovi.Vrsta.TIK) }
     val timerSakriven = st.timerKraj <= 0 || (preostalo <= 0 && st.timerSakrij)
     val timerTekst = if (timerSakriven) "--:--" else vrijemeTekst(preostalo)
     val timerBoja = when {
@@ -467,7 +468,7 @@ private fun SoloIgraEkran(st: SoloStanje, tv: Boolean) {
             Spacer(Modifier.weight(1f))
             Gumb(
                 tekst = if (st.citaj) "🔊" else "🔇",
-                onClick = { st.citaj = !st.citaj; if (!st.citaj) st.prekiniGovor() },
+                onClick = { st.citaj = !st.citaj; Zvukovi.ukljucen = st.citaj; if (!st.citaj) st.prekiniGovor() },
                 paddingV = (6 * f).dp, paddingH = (9 * f).dp,
                 pozadina = Color(0xCC0A1438), okvir = Color(0xFF7FA8FF), bojaTeksta = Tekst,
                 velicina = (15 * f).sp

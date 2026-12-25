@@ -598,8 +598,8 @@ class Igra:
             self.ploca_potfaza = "otkrivanje"
             self.ploca_rezultat = {
                 "tocan": a_idx,
-                "igrac_odg": self.ploca_igrac_odg if (self.ploca_igrac_odg or -1) >= 0 else None,
-                "lovac_odg": self.ploca_lovac_odg if (self.ploca_lovac_odg or -1) >= 0 else None,
+                "igrac_odg": self.ploca_igrac_odg if self.ploca_igrac_odg >= 0 else None,
+                "lovac_odg": self.ploca_lovac_odg if self.ploca_lovac_odg >= 0 else None,
                 "prvi": self.ploca_prvi,
                 "ishod": ishod,
             }

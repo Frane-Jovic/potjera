@@ -34,6 +34,8 @@ from pathlib import Path
 import discord
 from discord.ext import commands
 
+import zvukovi
+
 try:
     from discord.ext import voice_recv
 except Exception:  # pragma: no cover
@@ -297,6 +299,7 @@ class Game:
                 cur = CurrentQuestion(item, self.seconds)
                 self.current = cur
                 await self.channel.send(embed=question_embed(self.index, self.total, cur))
+                zvukovi.sviraj(getattr(self.channel, "guild", None), "pitanje")
 
                 try:
                     await asyncio.wait_for(cur.finished.wait(), timeout=self.seconds)
@@ -310,6 +313,7 @@ class Game:
                         self.score[uid] += points_for_place(place)
 
                 await self.channel.send(embed=reveal_embed(cur, self))
+                zvukovi.sviraj(getattr(self.channel, "guild", None), "tocno" if cur.correct_order else "netocno")
 
                 self.used.add(item["id"])
                 save_used(self.used)
@@ -317,16 +321,24 @@ class Game:
                 if self.running and self.index < self.total:
                     await asyncio.sleep(PAUSE_BETWEEN)
         finally:
+            prirodan_kraj = self.running
+            try:
+                await self.channel.send(embed=final_embed(self))
+            except Exception:
+                pass
+            try:
+                if prirodan_kraj and self.score:
+                    guild = getattr(self.channel, "guild", None)
+                    await asyncio.sleep(1)  # pusti da završi zvuk zadnjeg odgovora
+                    await asyncio.sleep(zvukovi.sviraj(guild, "pobjeda"))
+            except Exception:
+                pass
             self.running = False
             self.current = None
             if GAMES.get(self.channel.id) is self:
                 del GAMES[self.channel.id]
             try:
                 await prekini_glas(getattr(self.channel, "guild", None))
-            except Exception:
-                pass
-            try:
-                await self.channel.send(embed=final_embed(self))
             except Exception:
                 pass
 

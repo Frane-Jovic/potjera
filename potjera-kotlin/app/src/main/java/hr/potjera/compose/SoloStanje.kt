@@ -140,6 +140,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
         preskociVidljiv = false
         plocaVidljiva = false
         lovTrakaVidljiva = false
+        Zvukovi.sviraj(Zvukovi.Vrsta.START)
         ig.pokreni()
     }
 
@@ -208,12 +209,14 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     fun prekiniGovor() { tts.zaustavi() }
 
     override fun oznaciOdabrano(i: Int) {
+        Zvukovi.sviraj(Zvukovi.Vrsta.ODABIR)
         opcije = opcije.mapIndexed { j, o ->
             o.copy(stil = if (j == i) StilOpcije.ODABRANO else o.stil, omogucena = false)
         }
     }
 
     override fun oznaciOpcije(pit: Pit, igOdg: Int, tocan: Int, lovOdg: Int) {
+        if (tocan >= 0 && igOdg >= 0) Zvukovi.sviraj(if (igOdg == tocan) Zvukovi.Vrsta.TOCNO else Zvukovi.Vrsta.NETOCNO)
         opcije = List(3) { j ->
             val jeTocan = (tocan >= 0 && j == tocan)
             val jeIg = (igOdg >= 0 && j == igOdg && !jeTocan)
@@ -234,6 +237,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
             OpcijaStanje(tekst, if (j == lovOdg) StilOpcije.LOVAC else StilOpcije.NORMALNO, true)
         }
         opcijeVidljive = true
+        Zvukovi.sviraj(Zvukovi.Vrsta.ALARM)
     }
 
     override fun opcijeZakljucaj() {
@@ -243,6 +247,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     override fun status(tekst: String, dobro: Boolean) {
         status = tekst
         statusDobro = dobro
+        if (dobro && igra?.faza == SoloIgra.PLOCA_ISHOD) Zvukovi.sviraj(Zvukovi.Vrsta.PROSAO)
     }
 
     override fun timer(krajMs: Long, sakrijNaNulu: Boolean) {
@@ -251,11 +256,16 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     }
 
     override fun ploca(igPoz: Int, lovPoz: Int) {
+        if (igra?.faza == SoloIgra.PLOCA_REVEAL) {
+            if (igPoz > plocaIg) Zvukovi.sviraj(Zvukovi.Vrsta.KORAK, 500)
+            if (lovPoz > plocaLov) Zvukovi.sviraj(Zvukovi.Vrsta.LOVAC, 900)
+        }
         plocaIg = igPoz
         plocaLov = lovPoz
     }
 
     override fun lovac(lovPoz: Int, koraci: Int) {
+        if (lovPoz > this.lovPoz) Zvukovi.sviraj(Zvukovi.Vrsta.LOVAC)
         this.lovPoz = lovPoz
         this.koraci = koraci
     }
@@ -263,6 +273,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     override fun ponuda(zarada: Int, niza: Int, srednja: Int, visa: Int, tocnih: Int) {
         strana = 1
         faza = SoloIgra.PONUDA
+        Zvukovi.sviraj(Zvukovi.Vrsta.PONUDA)
         pojedTocnih = tocnih
         opcijeVidljive = false
         preskociVidljiv = false
@@ -285,6 +296,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     override fun ponudaOdabrana(izbor: Int, ulog: Int, prednost: Int) {
         this.ulog = ulog
         this.prednost = prednost
+        Zvukovi.sviraj(Zvukovi.Vrsta.ODABIR)
         ponuda = ponuda.copy(
             omoguceni = List(3) { false },
             odabran = izbor,
@@ -296,6 +308,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
         strana = 2
         faza = SoloIgra.KRAJ
         krajPobjeda = pobjeda
+        Zvukovi.sviraj(if (pobjeda) Zvukovi.Vrsta.POBJEDA else Zvukovi.Vrsta.UHVACEN)
         krajPod = pod
         krajIznos = if (pobjeda) "Osvojio/la si ${SoloIgra.novac(iznos)}" else "Nema nagrade ovaj put."
         krajStat = statistika

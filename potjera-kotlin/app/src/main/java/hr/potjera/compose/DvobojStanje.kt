@@ -276,6 +276,7 @@ class DvobojStanje(private val assets: AssetManager, private val tts: Tts) {
         odgovori = List(igraci.size) { -1 }
         prviOdgovor = -1
         strana = 1
+        Zvukovi.sviraj(Zvukovi.Vrsta.START)
         sljedecePitanje()
     }
 
@@ -359,6 +360,7 @@ class DvobojStanje(private val assets: AssetManager, private val tts: Tts) {
         val novi = odgovori.toMutableList()
         novi[igrac] = i
         odgovori = novi
+        Zvukovi.sviraj(Zvukovi.Vrsta.ODABIR)
         if (prviOdgovor < 0) {
             // Prvi odgovor: ostali imaju još točno 5 sekundi (ili dok svi ne odgovore).
             prviOdgovor = igrac
@@ -437,6 +439,7 @@ class DvobojStanje(private val assets: AssetManager, private val tts: Tts) {
         }
         status = dijelovi.joinToString("  ·  ")
         statusDobro = biloTocnih
+        Zvukovi.sviraj(if (biloTocnih) Zvukovi.Vrsta.TOCNO else Zvukovi.Vrsta.NETOCNO)
         osvjeziOpcije(p, odg)
 
         val naj = igraci.maxOf { it.polje }
@@ -470,6 +473,7 @@ class DvobojStanje(private val assets: AssetManager, private val tts: Tts) {
         otkaziZadatak()
         if (prekiniGovor) tts.zaustavi()
         pobjednik = igrac
+        Zvukovi.sviraj(Zvukovi.Vrsta.POBJEDA)
         faza = KRAJ
         strana = 2
         timerKraj = 0
@@ -535,6 +539,7 @@ class DvobojStanje(private val assets: AssetManager, private val tts: Tts) {
         }
         val token = noviToken()
         igraci = igraci + DvobojIgrac(ime = imeCist, token = token)
+        Zvukovi.sviraj(Zvukovi.Vrsta.ULAZ)
         val idx = igraci.size - 1
         return "{\"ok\":true,\"token\":${Json.esc(token)},\"ime\":${Json.esc(imeCist)},\"index\":$idx,\"max\":$MAX_IGRACA}"
     }
