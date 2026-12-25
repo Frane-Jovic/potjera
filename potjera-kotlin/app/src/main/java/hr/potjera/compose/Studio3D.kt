@@ -106,7 +106,8 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
     private val zakljucavanje = Any()
     private val bitmap = Bitmap.createBitmap(1024, 512, Bitmap.Config.ARGB_8888)
     @Volatile private var stanje = Stanje3D()
-    @Volatile private var tekstDirty = true
+    @Volatile private var verzija = 0        // povećava glavni thread kad se bitmap promijeni (pod lockom)
+    @Volatile private var uploadVerzija = -1 // verzija koja je zadnja učitana u GL teksturu (GL thread)
     @Volatile private var spremno = false
 
     // programi i lokacije
@@ -133,14 +134,19 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
     private var proj = Mat4.identitet()
 
     init {
-        synchronized(zakljucavanje) { nacrtajEkran(bitmap, stanje) }
+        synchronized(zakljucavanje) {
+            nacrtajEkran(bitmap, stanje)
+            verzija++
+        }
     }
 
     fun postaviStanje(s: Stanje3D) {
         if (s == stanje) return
         stanje = s
-        synchronized(zakljucavanje) { nacrtajEkran(bitmap, s) }
-        tekstDirty = true
+        synchronized(zakljucavanje) {
+            nacrtajEkran(bitmap, s)
+            verzija++
+        }
     }
 
     // ============================================================
@@ -179,8 +185,10 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-        synchronized(zakljucavanje) { GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0) }
-        tekstDirty = false
+        synchronized(zakljucavanje) {
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
+            uploadVerzija = verzija
+        }
         spremno = true
     }
 
@@ -229,9 +237,13 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tekstura)
         GLES20.glUniform1i(tTex, 0)
-        if (tekstDirty) {
-            tekstDirty = false
-            synchronized(zakljucavanje) { GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bitmap) }
+        if (uploadVerzija != verzija) {
+            synchronized(zakljucavanje) {
+                if (uploadVerzija != verzija) {
+                    GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bitmap)
+                    uploadVerzija = verzija
+                }
+            }
         }
         val mvpE = Mat4.umnozi(vp, Mat4.umnozi(Mat4.translacija(0.75f, 2.55f, -3.6f), Mat4.skala(5f, 2.5f, 1f)))
         GLES20.glUniformMatrix4fv(tMvp, 1, false, mvpE, 0)

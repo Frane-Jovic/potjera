@@ -133,6 +133,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
         ig.postaviTezinu(tezina)
         ig.postaviTempo(brzi)
         ponuda = PonudaStanje()
+        pojedTocnih = 0
         ulog = 0
         prednost = 0
         opcijeVidljive = false
@@ -153,6 +154,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
         lovTrakaVidljiva = false
         faza = SoloIgra.POCETAK
         strana = 0
+        pojedTocnih = 0
     }
 
     fun odgovor(i: Int) { igra?.odgovor(i) }
@@ -179,6 +181,8 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
         faza = f
         this.pit = pit
         this.pod = pod
+        // Zrcali broj točnih iz motora igre (3D studio i ponuda čitaju ovaj state).
+        pojedTocnih = ig?.pojedTocnih ?: 0
         ponuda = ponuda.copy(vidljiva = false)
         opcijeVidljive = true
         opcije = List(3) { i -> OpcijaStanje(SoloIgra.L[i] + "   " + pit.opts[i], StilOpcije.NORMALNO, true) }
@@ -259,6 +263,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     override fun ponuda(zarada: Int, niza: Int, srednja: Int, visa: Int, tocnih: Int) {
         strana = 1
         faza = SoloIgra.PONUDA
+        pojedTocnih = tocnih
         opcijeVidljive = false
         preskociVidljiv = false
         plocaVidljiva = false
