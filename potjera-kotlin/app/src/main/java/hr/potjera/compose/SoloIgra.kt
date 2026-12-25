@@ -284,6 +284,7 @@ class SoloIgra(
 
     fun preskoci() {
         if (faza != POJED || !cekaOdgovor) return
+        poz.zaustaviGovor()
         val now = sat.sada()
         if (now >= pojedKraj) { cekaOdgovor = false; zavrsiPojed(); return }
         cekaOdgovor = false
@@ -313,6 +314,7 @@ class SoloIgra(
 
     private fun odgovorPojed(i: Int) {
         if (!cekaOdgovor) return
+        poz.zaustaviGovor()
         val now = sat.sada()
         if (now >= pojedKraj) { cekaOdgovor = false; zavrsiPojed(); return }
         cekaOdgovor = false
@@ -326,6 +328,7 @@ class SoloIgra(
 
     private fun zavrsiPojed() {
         if (faza != POJED) return
+        poz.zaustaviGovor()
         poz.timer(0, false)
         faza = PONUDA
         ponudaCeka = true; prelazDo = 0; izbor = -1
@@ -368,6 +371,7 @@ class SoloIgra(
         if (igOdg != NEMA) return
         val now = sat.sada()
         if (now >= plocaDeadline) return
+        poz.zaustaviGovor()
         igOdg = i
         poz.oznaciOdabrano(i)
         if (prvi == null) {
@@ -381,6 +385,7 @@ class SoloIgra(
 
     private fun zavrsiPlocaRundu(now: Long) {
         val p = pit ?: return
+        poz.zaustaviGovor()
         faza = PLOCA_REVEAL
         poz.timer(0, false)
         val igT = (igOdg == p.a)
@@ -421,6 +426,7 @@ class SoloIgra(
 
     private fun odgovorEkipa(i: Int) {
         if (!ekipaCeka) return
+        poz.zaustaviGovor()
         val now = sat.sada()
         if (now >= ekipaKraj) { ekipaCeka = false; zavrsiEkipu(); return }
         ekipaCeka = false
@@ -434,6 +440,7 @@ class SoloIgra(
 
     private fun zavrsiEkipu() {
         if (faza != EKIPA) return
+        poz.zaustaviGovor()
         koraci = 1 + ekipaTocnih
         faza = EKIPA_ISHOD
         prelazDo = sat.sada() + SEK_UVOD_LOVCA
@@ -471,6 +478,7 @@ class SoloIgra(
 
     private fun lovacOdgovara(now: Long) {
         val p = pit ?: return
+        poz.zaustaviGovor()
         if (aiOpcijaLovac == p.a) {
             finLovPoz++
             faza = LOVAC_REVEAL
@@ -492,6 +500,7 @@ class SoloIgra(
 
     private fun odgovorPushback(i: Int) {
         if (faza != LOVAC_PUSHBACK) return
+        poz.zaustaviGovor()
         val now = sat.sada()
         pushbackAktivna = false
         lovKraj += (now - pushStart)

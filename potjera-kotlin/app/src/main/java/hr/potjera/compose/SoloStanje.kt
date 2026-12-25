@@ -47,6 +47,7 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
     var tezina by mutableStateOf(1)
     var brzi by mutableStateOf(false)
     var citaj by mutableStateOf(true)
+    var citajOpcije by mutableStateOf(true)
 
     // ---- ekran: 0 = početak, 1 = igra, 2 = kraj ----
     var strana by mutableStateOf(0)
@@ -192,10 +193,15 @@ class SoloStanje(private val assets: AssetManager, private val tts: Tts) : SoloI
 
     private fun govoriPitanje(pit: Pit) {
         if (!citaj) return
-        val sb = StringBuilder(pit.q)
-        for (i in 0 until minOf(pit.opts.size, 3)) sb.append("  ").append(SoloIgra.L[i]).append(". ").append(pit.opts[i])
-        tts.izgovori(sb.toString())
+        val f = igra?.faza ?: SoloIgra.POJED
+        // Brže u brzopoteznim rundama (60 s pojedinačno, 120 s ekipa), normalno na ploči i u lovčevoj potjeri.
+        val brzina = if (f == SoloIgra.POJED || f == SoloIgra.EKIPA) Tts.BRZINA_BRZA else Tts.BRZINA_NORMALNA
+        // U lovčevoj potjeri opcije se ne čitaju (igrač ih ne može birati, Lovac odgovara brzo).
+        val opcije = if (citajOpcije && f != SoloIgra.LOVAC_PITANJE) pit.opts.toList() else null
+        tts.izgovoriPitanje(pit.q, opcije, brzina, true)
     }
+
+    fun prekiniGovor() { tts.zaustavi() }
 
     override fun oznaciOdabrano(i: Int) {
         opcije = opcije.mapIndexed { j, o ->

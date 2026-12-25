@@ -145,6 +145,23 @@ private fun SoloPocetak(st: SoloStanje, tv: Boolean, onNazad: () -> Unit) {
             )
             Text("🔊 Čitaj pitanja naglas (hrvatski glas)", color = Tekst, fontSize = (14.5f * f).sp)
         }
+
+        // Kvačica: čitanje ponuđenih odgovora (A / B / C)
+        val interO = remember { MutableInteractionSource() }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable(
+                interactionSource = interO, indication = null
+            ) { if (st.citaj) st.citajOpcije = !st.citajOpcije }
+        ) {
+            Checkbox(
+                checked = st.citajOpcije && st.citaj,
+                onCheckedChange = { st.citajOpcije = it },
+                enabled = st.citaj,
+                colors = CheckboxDefaults.colors(checkedColor = Zelena, uncheckedColor = Prigusen, checkmarkColor = Tekst)
+            )
+            Text("Čitaj i ponuđene odgovore (A / B / C)", color = if (st.citaj) Tekst else Prigusen, fontSize = (14.5f * f).sp)
+        }
         Spacer(Modifier.height((8 * f).dp))
 
         val tekstGumba = when {
@@ -244,10 +261,18 @@ private fun SoloIgraEkran(st: SoloStanje, tv: Boolean) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding((12 * f).dp)
     ) {
-        // Zaglavlje: neon logo + timer kutija
+        // Zaglavlje: neon logo + gumb za utišavanje + timer kutija
         Row(verticalAlignment = Alignment.CenterVertically) {
             PotjeraLogo(0.74f * f)
             Spacer(Modifier.weight(1f))
+            Gumb(
+                tekst = if (st.citaj) "🔊" else "🔇",
+                onClick = { st.citaj = !st.citaj; if (!st.citaj) st.prekiniGovor() },
+                paddingV = (6 * f).dp, paddingH = (9 * f).dp,
+                pozadina = Color(0xFF0A1438), okvir = Color(0xFF7FA8FF), bojaTeksta = Tekst,
+                velicina = (16 * f).sp
+            )
+            Spacer(Modifier.width((8 * f).dp))
             TimerKutija(timerTekst, timerBoja, f)
         }
         if (fazaNaslov.isNotEmpty()) {
