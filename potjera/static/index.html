@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Potjera — odaberi ekran</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#101522,#17243a);color:#f4f6fb;font:18px system-ui,-apple-system,Segoe UI,sans-serif;padding:20px}
+.box{max-width:760px;width:100%;text-align:center}
+h1{font-size:clamp(34px,6vw,56px);margin:0 0 8px;letter-spacing:2px}
+p{color:#aab6ca;margin:0 0 28px}
+.opcije{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+a.k{display:block;text-decoration:none;background:#1b2435;border:1px solid #334158;border-radius:20px;padding:34px 20px;color:#fff;font-weight:700;font-size:22px;box-shadow:0 14px 35px #0004;transition:transform .15s,border-color .15s}
+a.k:hover{transform:translateY(-3px);border-color:#f2c14e}
+a.k small{display:block;font-weight:400;color:#aab6ca;font-size:15px;margin-top:8px}
+@media(max-width:560px){.opcije{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🔥 POTJERA</h1>
+  <p>Multiplayer kviz: TV ekran + mobilni telefoni</p>
+  <div class="opcije">
+    <a class="k" href="/tv">📺 TV / ekran<small>Otvori na televizoru ili računalu</small></a>
+    <a class="k" href="/igrac">📱 Mobitel — igrač<small>Otvori na telefonu i pridruži se</small></a>
+  </div>
+</div>
+</body>
+</html>

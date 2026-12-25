@@ -1,0 +1,17 @@
+# Render.com Blueprint — besplatni hosting Potjera servera (podržava WebSocket).
+# Kako: repo na GitHub -> Render -> New -> Blueprint -> odaberi repo (render.yaml je u mapi potjera/).
+# Napomena: besplatni plan spava nakon ~15 min neaktivnosti (prvo otvaranje traje ~30–60 s).
+# Render sam postavlja env PORT — server.py ga čita (POTJERA_PORT ili PORT).
+services:
+  - type: web
+    name: potjera
+    runtime: python
+    plan: free
+    rootDir: potjera
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: POTJERA_TUNEL
+        value: "0"

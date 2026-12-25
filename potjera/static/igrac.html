@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Potjera — mobitel</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1b2435;--muted:#aab6ca;--accent:#f2c14e;--green:#2ca66f;--red:#e74c3c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(160deg,#101522,#17243a);color:#f4f6fb;font:17px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:14px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:24px;margin:0;letter-spacing:2px}
+.badge{background:#26334a;border:1px solid #465875;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.badge.ok{border-color:#43d49a;color:#7df0bd}
+.badge.bad{border-color:var(--red);color:#ff8f8f}
+.panel{background:var(--panel);border:1px solid #334158;border-radius:18px;padding:18px;box-shadow:0 14px 35px #0004}
+h2{margin:0 0 12px;font-size:20px}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:10px}
+input{width:100%;background:#26334a;color:#fff;border:1px solid #536783;border-radius:12px;padding:14px;font-size:19px;margin-top:4px}
+input#kod{text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800}
+.uloga{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.izbor{border:2px solid #465875;background:#26334a;color:#fff;border-radius:14px;padding:14px 8px;font-size:17px;font-weight:700;cursor:pointer}
+.izbor.aktivan{border-color:var(--accent);background:#3d3316;color:var(--accent)}
+.glavni{border:0;border-radius:14px;padding:18px;font-weight:800;background:var(--accent);color:#1a1a1a;font-size:20px;width:100%;cursor:pointer;margin-top:6px}
+.glavni:disabled{opacity:.4}
+.sekundarni{border:1px solid #536783;background:#34445e;color:#fff;border-radius:12px;padding:13px 16px;font-size:16px;width:100%;margin-top:12px;cursor:pointer}
+.greska{color:#ff8f8f;min-height:22px;margin-top:10px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.popis{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.clan{display:flex;align-items:center;gap:8px;background:#26334a;border:1px solid #465875;border-radius:12px;padding:10px 12px;font-weight:600}
+.clan.lovac{border-color:var(--red);background:#3a2026}
+.clan.ja{outline:2px solid var(--accent)}
+.clan small{color:var(--muted);font-weight:400;margin-left:auto}
+.ja{font-size:18px;font-weight:700;margin-bottom:6px}
+
+.vrh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+#z-naslov{color:var(--accent);font-weight:800;font-size:16px;letter-spacing:.5px}
+#z-timer{font-size:34px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+#z-timer.malo{color:var(--red)}
+.pod{font-size:15px;font-weight:700;color:var(--muted);margin-bottom:10px}
+#z-tekst{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:14px}
+.opcije{display:grid;grid-template-columns:1fr;gap:10px}
+.opcija{display:flex;align-items:center;gap:12px;background:#26334a;border:2px solid #465875;border-radius:14px;padding:14px;font-size:19px;color:#fff;text-align:left;cursor:pointer;width:100%;min-height:64px}
+.opcija .slovo{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#34445e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.opcija:disabled{opacity:.45}
+.opcija.odabrano{opacity:1;border-color:var(--accent);background:#3d3316}
+.poruka{margin-top:12px;min-height:24px;font-weight:700;color:#7df0bd}
+
+.pon-gumb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border:2px solid #465875;background:#26334a;color:#fff;border-radius:16px;padding:16px 12px;margin-bottom:12px;cursor:pointer}
+.pon-gumb .pon-vrsta{font-size:14px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.pon-gumb .pon-iznos{font-size:30px;font-weight:900;color:var(--accent)}
+.pon-gumb.niza{border-color:#3d9a72}
+.pon-gumb.visa{border-color:#a85555}
+.pon-gumb.odabrano{background:#3d3316;border-color:var(--accent)}
+.pon-gumb:disabled{opacity:.4}
+
+.i-ikona{font-size:64px;text-align:center;margin:10px 0 4px}
+.i-naslov{font-size:26px;font-weight:900;text-align:center;margin-bottom:10px}
+.i-tekst{text-align:center;font-size:17px;color:#dfe7f5;margin-bottom:10px;line-height:1.4}
+
+.prijatelji{margin-top:16px;border-top:1px solid #334158;padding-top:12px}
+.prijatelji h3{font-size:14px;color:var(--muted);margin:0 0 8px;letter-spacing:1px;text-transform:uppercase}
+.prijatelj{display:flex;align-items:center;gap:6px;background:#26334a;border:1px solid #465875;border-radius:12px;padding:5px 8px}
+.prijatelj .ime{flex:1;background:none;border:0;color:#fff;font-size:17px;font-weight:700;text-align:left;padding:6px 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mali{border:1px solid #536783;background:#34445e;color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mali.dodaj{border-color:#2ca66f;color:#7df0bd}
+.mali.ukloni{border-color:#a85555;color:#ff9a9a}
+.u-sobi{color:#7df0bd;font-size:12px;font-weight:700;white-space:nowrap}
+.p-dodaj{display:flex;gap:8px;margin-top:8px}
+.p-dodaj input{margin-top:0;padding:11px;font-size:16px}
+.poruka2{margin-top:8px;min-height:20px;font-weight:700;color:#7df0bd;font-size:14px}
+.clan{flex-wrap:wrap}
+
+#kraj-naslov{font-size:28px;font-weight:900;text-align:center;margin:10px 0}
+#kraj-pod{text-align:center;color:var(--muted);margin-bottom:10px}
+#kraj-iznos{text-align:center;font-size:19px;font-weight:800;color:var(--accent);margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🔥 POTJERA</h1>
+    <span class="badge" id="veza">povezivanje…</span>
+  </header>
+
+  <!-- ===== PRIJAVA ===== -->
+  <section id="prijava" class="panel">
+    <h2>Pridruži se igri</h2>
+    <label>Ime
+      <input id="ime" maxlength="20" placeholder="npr. Ana" autocomplete="off">
+    </label>
+    <label>Uloga</label>
+    <div class="uloga">
+      <button type="button" id="ul-natj" class="izbor aktivan">👤 Natjecatelj</button>
+      <button type="button" id="ul-lovac" class="izbor">😈 Lovac</button>
+    </div>
+    <label>Kod sobe (s TV ekrana)
+      <input id="kod" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+    </label>
+    <button id="gumb-pridruzi" class="glavni">PRIDRUŽI SE</button>
+    <div class="greska" id="prijava-greska"></div>
+
+    <div class="prijatelji">
+      <h3>👥 Prijatelji</h3>
+      <div id="p-popis" class="popis" style="margin:0"></div>
+      <div class="p-dodaj">
+        <input id="p-novi" maxlength="20" placeholder="Ime prijatelja…" autocomplete="off">
+        <button type="button" id="p-dodaj-gumb" class="mali dodaj">➕ Dodaj</button>
+      </div>
+      <button type="button" id="gumb-pozovi" class="sekundarni">🔗 Pozovi prijatelja (pošalji link)</button>
+      <div class="poruka2" id="p-poruka"></div>
+    </div>
+  </section>
+
+  <!-- ===== CEKANJE (LOBI) ===== -->
+  <section id="cekanje" class="panel" hidden>
+    <h2>Pridružio si se! 🎉</h2>
+    <div id="c-ja" class="ja"></div>
+    <div id="c-popis" class="popis"></div>
+    <p class="muted">Čekamo da TV pokrene igru… Kad krene, na ekranu ćeš dobiti pitanja ili upute.</p>
+    <button id="gumb-pozovi-lobi" class="sekundarni">🔗 Pozovi prijatelja koji još nije u sobi</button>
+    <div class="poruka2" id="c-poruka"></div>
+    <button id="gumb-promijeni" class="sekundarni">Promijeni ime / ulogu</button>
+  </section>
+
+  <!-- ===== ZADATAK / PITANJE ===== -->
+  <section id="zadatak" class="panel" hidden>
+    <div class="vrh"><span id="z-naslov">…</span><span id="z-timer">–</span></div>
+    <div id="z-pod" class="pod"></div>
+    <div id="z-tekst"></div>
+    <div class="opcije" id="z-opcije"></div>
+    <button id="z-preskoci" class="sekundarni" hidden>⏭ Preskoči pitanje</button>
+    <div class="poruka" id="z-poruka"></div>
+  </section>
+
+  <!-- ===== PONUDA ===== -->
+  <section id="ponuda" class="panel" hidden>
+    <h2>2️⃣ PONUDA LOVCA</h2>
+    <div id="pon-pod" class="pod"></div>
+    <button type="button" class="pon-gumb niza" id="pon-niza">
+      <span class="pon-vrsta">NIŽA PONUDA · 4 koraka prednosti</span>
+      <span class="pon-iznos" id="pon-iznos-niza">0 €</span>
+    </button>
+    <button type="button" class="pon-gumb srednja" id="pon-srednja">
+      <span class="pon-vrsta">OSVOJENI IZNOS · 3 koraka prednosti</span>
+      <span class="pon-iznos" id="pon-iznos-srednja">0 €</span>
+    </button>
+    <button type="button" class="pon-gumb visa" id="pon-visa">
+      <span class="pon-vrsta">VIŠA PONUDA · 2 koraka prednosti</span>
+      <span class="pon-iznos" id="pon-iznos-visa">0 €</span>
+    </button>
+    <div class="poruka" id="pon-poruka"></div>
+  </section>
+
+  <!-- ===== INFO ("gledaj TV") ===== -->
+  <section id="info" class="panel" hidden>
+    <div id="i-ikona" class="i-ikona">📺</div>
+    <div id="i-naslov" class="i-naslov"></div>
+    <div id="i-tekst" class="i-tekst"></div>
+    <div id="i-pod" class="muted" style="text-align:center"></div>
+  </section>
+
+  <!-- ===== KRAJ ===== -->
+  <section id="kraj" class="panel" hidden>
+    <div id="kraj-naslov">…</div>
+    <div id="kraj-pod"></div>
+    <div id="kraj-iznos"></div>
+    <div id="kraj-popis" class="popis"></div>
+    <p class="muted" style="text-align:center">Čekaj da TV pokrene novu igru…</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const L = ["A", "B", "C"];
+let ws = null;
+let token = localStorage.getItem("potjera_token") || null;
+let uloga = localStorage.getItem("potjera_uloga") === "lovac" ? "lovac" : "igrac";
+let joined = false;
+let stZadnji = null;
+
+let zadatakKljuc = "", poslanoKljuc = "", poslaniIndex = null, kljucOpcija = "";
+let timerIv = null, tSnap = 0, preostalo = 0;
+
+function novac(n) { return Number(n || 0).toLocaleString("hr-HR") + " €"; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function imeIgraca(st, id) { const p = st.igraci.find(x => x.id === id); return p ? p.ime : "?"; }
+
+// ---------- prijatelji (spremljeni lokalno u ovom pregledniku) ----------
+const KLJUC_PRIJ = "potjera_prijatelji";
+let imenaUSobi = [];
+function ucitajPrijatelje() {
+  try { const a = JSON.parse(localStorage.getItem(KLJUC_PRIJ) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.ime) : []; } catch (e) { return []; }
+}
+function spremiPrijatelje(a) { try { localStorage.setItem(KLJUC_PRIJ, JSON.stringify(a)); } catch (e) {} }
+function jePrijatelj(ime) {
+  const s = String(ime || "").trim().toLowerCase();
+  return !!s && ucitajPrijatelje().some(p => String(p.ime).trim().toLowerCase() === s);
+}
+function dodajPrijatelja(ime) {
+  ime = String(ime || "").trim().slice(0, 20);
+  if (!ime) return false;
+  const a = ucitajPrijatelje();
+  if (!a.some(p => String(p.ime).trim().toLowerCase() === ime.toLowerCase())) { a.push({ ime: ime }); spremiPrijatelje(a); }
+  osvjeziPrijatelje();
+  return true;
+}
+function ukloniPrijatelja(ime) {
+  const s = String(ime || "").trim().toLowerCase();
+  spremiPrijatelje(ucitajPrijatelje().filter(p => String(p.ime).trim().toLowerCase() !== s));
+  osvjeziPrijatelje();
+}
+function porukaPrij(t) { $("p-poruka").textContent = t || ""; $("c-poruka").textContent = t || ""; }
+function osvjeziPrijatelje() {
+  const box = $("p-popis"); if (!box) return;
+  box.innerHTML = "";
+  const a = ucitajPrijatelje();
+  if (!a.length) {
+    const p = document.createElement("div"); p.className = "muted";
+    p.textContent = "Još nemaš prijatelja. Pridruži se igri pa dodaj nekoga iz sobe ili upiši ime gore.";
+    box.appendChild(p); return;
+  }
+  a.forEach(pr => {
+    const d = document.createElement("div"); d.className = "prijatelj";
+    const gumb = document.createElement("button"); gumb.type = "button"; gumb.className = "ime";
+    gumb.textContent = "👤 " + pr.ime;
+    gumb.onclick = () => { $("ime").value = pr.ime; greska(""); porukaPrij("Upiši kod sobe i pritisni PRIDRUŽI SE."); };
+    d.appendChild(gumb);
+    if (imenaUSobi.some(n => String(n).trim().toLowerCase() === String(pr.ime).trim().toLowerCase())) {
+      const s = document.createElement("span"); s.className = "u-sobi"; s.textContent = "🟢 u sobi"; d.appendChild(s);
+    }
+    const brisi = document.createElement("button"); brisi.type = "button"; brisi.className = "mali ukloni";
+    brisi.textContent = "✕"; brisi.onclick = () => { ukloniPrijatelja(pr.ime); };
+    d.appendChild(brisi);
+    box.appendChild(d);
+  });
+}
+function gumbPrijatelja(ime) {
+  const b = document.createElement("button"); b.type = "button";
+  const osvjezi = () => {
+    const je = jePrijatelj(ime);
+    b.className = "mali " + (je ? "ukloni" : "dodaj");
+    b.textContent = je ? "✓ prijatelj" : "➕ prijatelj";
+  };
+  b.onclick = () => {
+    if (jePrijatelj(ime)) { ukloniPrijatelja(ime); porukaPrij("Uklonjeno iz prijatelja: " + ime); }
+    else { dodajPrijatelja(ime); porukaPrij("👥 " + ime + " je dodan/a među prijatelje."); }
+    osvjezi();
+  };
+  osvjezi();
+  return b;
+}
+function linkPoziva() {
+  const kod = String($("kod").value || "").trim().toUpperCase();
+  const base = (location.origin || (location.protocol + "//" + location.host)) + "/igrac";
+  return kod.length === 4 ? base + "?kod=" + encodeURIComponent(kod) : base;
+}
+function kopirajStarinski(tekst) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = tekst; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    if (ta.select) ta.select();
+    const ok = document.execCommand && document.execCommand("copy");
+    if (ta.parentNode && ta.parentNode.removeChild) ta.parentNode.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function pozoviPrijatelja() {
+  const kod = String($("kod").value || "").trim().toUpperCase();
+  const link = linkPoziva();
+  const tekst = "🔥 Potjera — pridruži mi se! " + (kod.length === 4 ? ("Kod sobe: " + kod + " · ") : "") + link;
+  const ostalo = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(tekst).then(
+          () => porukaPrij("Link kopiran — pošalji ga prijatelju (Viber/WhatsApp/SMS)."),
+          () => { kopirajStarinski(tekst); porukaPrij("Link kopiran — pošalji ga prijatelju."); });
+        return;
+      } catch (e) { }
+    }
+    kopirajStarinski(tekst);
+    porukaPrij("Link kopiran — pošalji ga prijatelju.");
+  };
+  if (navigator.share) {
+    try {
+      navigator.share({ title: "Potjera", text: tekst, url: link })
+        .then(() => porukaPrij("Link poslan ✅"))
+        .catch(e => { if (!e || e.name !== "AbortError") ostalo(); });
+      return;
+    } catch (e) { }
+  }
+  ostalo();
+}
+$("p-dodaj-gumb").onclick = () => {
+  const ime = ($("p-novi").value || "").trim();
+  if (!ime) return;
+  dodajPrijatelja(ime);
+  $("p-novi").value = "";
+  porukaPrij("👥 " + ime + " je dodan/a među prijatelje.");
+};
+$("gumb-pozovi").onclick = pozoviPrijatelja;
+$("gumb-pozovi-lobi").onclick = pozoviPrijatelja;
+
+// ---------- prijava ----------
+const params = new URLSearchParams(location.search);
+$("ime").value = localStorage.getItem("potjera_ime") || "";
+$("kod").value = (params.get("kod") || localStorage.getItem("potjera_kod") || "").toUpperCase().slice(0, 4);
+postaviUlogu(uloga);
+
+function postaviUlogu(u) {
+  uloga = u;
+  $("ul-natj").classList.toggle("aktivan", u === "igrac");
+  $("ul-lovac").classList.toggle("aktivan", u === "lovac");
+}
+$("ul-natj").onclick = () => postaviUlogu("igrac");
+$("ul-lovac").onclick = () => postaviUlogu("lovac");
+function greska(t) { $("prijava-greska").textContent = t || ""; }
+
+function posaljiPridruzi() {
+  const ime = ($("ime").value || "").trim() || "Igrač";
+  const kod = ($("kod").value || "").trim().toUpperCase();
+  if (kod.length !== 4) { greska("Upiši 4-slovni kod s TV ekrana."); return; }
+  if (!ws || ws.readyState !== 1) { greska("Nema veze sa serverom — provjeri Wi-Fi."); return; }
+  if (!token) token = "p" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem("potjera_ime", ime);
+  localStorage.setItem("potjera_kod", kod);
+  localStorage.setItem("potjera_uloga", uloga);
+  localStorage.setItem("potjera_token", token);
+  $("gumb-pridruzi").textContent = "Povezivanje…";
+  greska("");
+  ws.send(JSON.stringify({ tip: "pridruzi", token: token, ime: ime, uloga: uloga, kod: kod }));
+}
+$("gumb-pridruzi").onclick = posaljiPridruzi;
+$("gumb-promijeni").onclick = () => {
+  joined = false;
+  $("gumb-pridruzi").textContent = "PRIDRUŽI SE";
+  prikazi("prijava");
+};
+
+// ---------- veza ----------
+function spoji() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(proto + "://" + location.host + "/ws");
+  ws.onopen = () => {
+    $("veza").textContent = "povezan";
+    $("veza").className = "badge ok";
+    if (joined) {
+      ws.send(JSON.stringify({ tip: "pridruzi", token: token, ime: localStorage.getItem("potjera_ime") || "Igrač", uloga: uloga, kod: localStorage.getItem("potjera_kod") || "" }));
+    }
+  };
+  ws.onclose = () => {
+    $("veza").textContent = "veza prekinuta…";
+    $("veza").className = "badge bad";
+    setTimeout(spoji, 1500);
+  };
+  ws.onmessage = ev => {
+    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.tip === "ja") {
+      joined = true;
+      token = d.id;
+      localStorage.setItem("potjera_token", token);
+      $("gumb-pridruzi").textContent = "PRIDRUŽI SE";
+      return;
+    }
+    if (d.tip === "greska") {
+      greska(d.poruka || "Greška");
+      $("gumb-pridruzi").textContent = "PRIDRUŽI SE";
+      if (joined) { joined = false; prikazi("prijava"); }
+      return;
+    }
+    if (d.tip === "stanje") render(d);
+  };
+}
+function posalji(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+// ---------- ekrani ----------
+function prikazi(id) {
+  ["prijava", "cekanje", "zadatak", "ponuda", "info", "kraj"].forEach(x => { $(x).hidden = (x !== id); });
+  if (id !== "zadatak") stopTimer();
+}
+function stopTimer() { if (timerIv) { clearInterval(timerIv); timerIv = null; } }
+function startTimer(sek) {
+  tSnap = performance.now(); preostalo = sek;
+  if (timerIv) { clearInterval(timerIv); timerIv = null; }
+  timerIv = setInterval(() => {
+    const lijevo = Math.max(0, preostalo - (performance.now() - tSnap) / 1000);
+    $("z-timer").textContent = Math.ceil(lijevo) + "s";
+    $("z-timer").classList.toggle("malo", lijevo <= 5);
+  }, 100);
+  $("z-timer").textContent = Math.ceil(sek) + "s";
+}
+
+function prikaziInfo(ikona, naslov, tekst, pod) {
+  prikazi("info");
+  $("i-ikona").textContent = ikona;
+  $("i-naslov").textContent = naslov || "";
+  $("i-tekst").textContent = tekst || "";
+  $("i-pod").textContent = pod || "";
+  kljucOpcija = "";
+}
+
+function fbPojed(z) {
+  if (!z) return "";
+  if (z.tocno) return "✅ Točno! +500 €";
+  if (z.odabrano === null || z.odabrano === undefined) return "⏭ Preskočeno";
+  return "❌ Netočno";
+}
+function fbEkipa(z) {
+  if (!z) return "";
+  if (z.tocno) return "✅ Točno! (" + (z.ime || "") + ")";
+  return "❌ Netočno (" + (z.ime || "") + ") — točno: " + (L[z.tocan] || "?");
+}
+
+function postaviZadatak(cfg) {
+  prikazi("zadatak");
+  zadatakKljuc = cfg.kljuc;
+  $("z-naslov").textContent = cfg.naslov;
+  $("z-pod").textContent = cfg.pod || "";
+  const pit = cfg.pit || { q: "", opts: [] };
+  $("z-tekst").textContent = pit.q;
+  if (cfg.kljuc !== kljucOpcija) {
+    kljucOpcija = cfg.kljuc;
+    const box = $("z-opcije"); box.innerHTML = "";
+    (pit.opts || []).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opcija";
+      const l = document.createElement("span"); l.className = "slovo"; l.textContent = L[i] || "?";
+      const t = document.createElement("span"); t.textContent = o;
+      b.appendChild(l); b.appendChild(t);
+      b.onclick = () => odgovori(i);
+      box.appendChild(b);
+    });
+  }
+  const poslan = (poslanoKljuc === cfg.kljuc);
+  const dopusteno = !!cfg.dopusteno && !poslan;
+  [...$("z-opcije").children].forEach((b, i) => {
+    b.disabled = !dopusteno;
+    b.classList.toggle("odabrano", poslan && i === poslaniIndex);
+  });
+  $("z-poruka").textContent = poslan ? "Odgovor poslan ✅" : (cfg.feedback || "");
+  $("z-preskoci").hidden = !(cfg.preskoci && dopusteno);
+  if (cfg.preostalo === null || cfg.preostalo === undefined) { stopTimer(); $("z-timer").textContent = "–"; $("z-timer").classList.remove("malo"); }
+  else startTimer(cfg.preostalo);
+}
+
+function odgovori(i) {
+  const st = stZadnji;
+  if (!st || !zadatakKljuc || poslanoKljuc === zadatakKljuc) return;
+  poslanoKljuc = zadatakKljuc;
+  poslaniIndex = i;
+  posalji({ tip: "odgovor", opcija: i });
+  [...$("z-opcije").children].forEach((b, j) => { b.disabled = true; b.classList.toggle("odabrano", j === i); });
+  $("z-poruka").textContent = i < 0 ? "Preskočeno ⏭" : "Odgovor poslan ✅";
+  $("z-preskoci").hidden = true;
+  if (navigator.vibrate) navigator.vibrate(25);
+}
+$("z-preskoci").onclick = () => odgovori(-1);
+
+// ---------- render ----------
+function render(st) {
+  stZadnji = st;
+  if (!joined) { prikazi("prijava"); return; }
+  const ja = st.igraci.find(p => p.id === token) || null;
+  const f = st.faza;
+
+  if (f === "lobby") {
+    // nova igra / povratak u lobi -> reset lokalnih kljuceva odgovora
+    poslanoKljuc = ""; zadatakKljuc = ""; kljucOpcija = ""; poslaniIndex = null;
+    prikazi("cekanje"); renderCekanje(st, ja); return;
+  }
+  if (f === "kraj") { prikazi("kraj"); renderKraj(st, ja); return; }
+
+  if (f === "pojed_pitanja") {
+    if (ja && ja.id === st.aktivni && st.pitanje) {
+      postaviZadatak({
+        naslov: "1️⃣ POJEDINAČNA IGRA — TI",
+        pod: "✅ " + st.pojed.tocnih + " točnih · 💰 " + novac(st.pojed.tocnih * 500),
+        pit: st.pitanje, kljuc: "pojed|" + st.pojed.redni + "|" + st.pitanje.id,
+        dopusteno: true, preostalo: st.preostalo, feedback: fbPojed(st.pojed.zadnji), preskoci: true
+      });
+    } else {
+      prikaziInfo("⏳", imeIgraca(st, st.aktivni) + " odgovara", "Pratite na TV ekranu — ti si na redu uskoro.", "Točnih: " + st.pojed.tocnih + " · " + novac(st.pojed.tocnih * 500));
+    }
+    return;
+  }
+
+  if (f === "pojed_ponuda") {
+    if (ja && ja.id === st.aktivni) prikaziPonuda(st);
+    else prikaziInfo("💰", "Ponuda lovca", imeIgraca(st, st.aktivni) + " odlučuje na mobitelu…", "");
+    return;
+  }
+
+  if (f === "ploca") {
+    // oba igrača (natjecatelj i lovac) odgovaraju na ISTO pitanje:
+    // tko prvi odgovori — drugi ima 5 sekundi
+    const pl = st.ploca;
+    const pre = (pl.preostalo === null || pl.preostalo === undefined) ? null : pl.preostalo;
+    if (ja && ja.id === st.aktivni && pl.pit) {
+      const poslao = pl.igrac_odg !== null && pl.igrac_odg !== undefined;
+      let fb;
+      if (poslao) fb = "Odgovor poslan ✅ — čekaj ishod runde…";
+      else if (pl.prvi === "lovac") fb = "⚡ Lovac je odgovorio prvi — imaš 5 SEKUNDI!";
+      else fb = "Ti i Lovac odgovarate na isto pitanje — tko prvi odgovori, drugi ima 5 s.";
+      postaviZadatak({
+        naslov: "3️⃣ PLOČA POTJERE — TI",
+        pod: "Ti: " + pl.igrac_poz + " · Lovac: " + pl.lovac_poz + " · izlaz: " + pl.cilj,
+        pit: pl.pit, kljuc: "ploca-i|" + st.aktivni + "|" + pl.runda,
+        dopusteno: !poslao, preostalo: pre, feedback: fb, preskoci: false
+      });
+    } else if (ja && ja.uloga === "lovac" && !st.lovac_ai && pl.pit) {
+      const poslao = pl.lovac_odg !== null && pl.lovac_odg !== undefined;
+      let fb;
+      if (poslao) fb = "Odgovor poslan ✅ — čekaj ishod runde…";
+      else if (pl.prvi === "igrac") fb = "⚡ Natjecatelj je odgovorio prvi — imaš 5 SEKUNDI!";
+      else fb = "Ti i natjecatelj odgovarate na isto pitanje — tko prvi odgovori, drugi ima 5 s.";
+      postaviZadatak({
+        naslov: "3️⃣ PLOČA POTJERE — LOVAC",
+        pod: "Ti: " + pl.lovac_poz + " · " + imeIgraca(st, st.aktivni) + ": " + pl.igrac_poz,
+        pit: pl.pit, kljuc: "ploca-l|" + st.aktivni + "|" + pl.runda,
+        dopusteno: !poslao, preostalo: pre, feedback: fb, preskoci: false
+      });
+    } else {
+      prikaziInfo("🎯", "Ploča potjere", imeIgraca(st, st.aktivni) + ": " + pl.igrac_poz + " · Lovac: " + pl.lovac_poz, "Pratite na TV ekranu");
+    }
+    return;
+  }
+
+  if (f === "ploca_ishod") {
+    const is = (st.ploca && st.ploca.ishod) || {};
+    if (is.tip === "prosao") prikaziInfo("🎉", is.ime || "", "Prošao/la ploču! Ide u završnu potjeru za " + novac(is.ulog) + ".", "");
+    else prikaziInfo("😈", is.ime || "", "Lovac je uhvatio — ispada iz igre i ne osvaja ništa.", "");
+    return;
+  }
+
+  if (f === "final_priprema") {
+    const uFinalu = ja && st.finalisti.includes(ja.id);
+    if (st.bira_finalistu) prikaziInfo("🗳️", "Lovac je uhvatio sve!", "Na TV ekranu ekipa bira tko ide u završnu potjeru.", "");
+    else if (uFinalu) prikaziInfo("🏁", "Završna potjera!", "Ti si u završnoj potjeri! Banka: " + novac(st.banka) + " → " + novac(st.po_osobi) + " svakome.", "Pripremi se…");
+    else prikaziInfo("📺", "Završna potjera", st.svi_uhvaceni ? ("Ekipa je odabrala: " + (st.finalisti.length ? imeIgraca(st, st.finalisti[0]) : "")) : "Nisi u završnoj potjeri — navijaj uz TV!", "Banka: " + novac(st.banka));
+    return;
+  }
+
+  if (f === "final_ekipa") {
+    const uFinalu = ja && st.finalisti.includes(ja.id);
+    if (uFinalu && st.pitanje) {
+      postaviZadatak({
+        naslov: "4️⃣ ZAVRŠNA POTJERA — EKIPA",
+        pod: "✅ " + st.final.tocnih + " točnih · Koraci ekipe: " + st.final.koraci,
+        pit: st.pitanje, kljuc: "fe|" + st.final.redni + "|" + st.pitanje.id,
+        dopusteno: true, preostalo: st.preostalo, feedback: fbEkipa(st.final.zadnji), preskoci: false
+      });
+    } else prikaziInfo("👥", "Završna potjera — ekipa", "Ekipa skuplja korake — pratite na TV ekranu.", "Koraci: " + st.final.koraci);
+    return;
+  }
+
+  if (f === "final_lovac") {
+    const fin = st.final;
+    const uFinalu = ja && st.finalisti.includes(ja.id);
+    if (ja && ja.uloga === "lovac" && !st.lovac_ai && fin.pit && fin.potfaza === "pitanje") {
+      postaviZadatak({
+        naslov: "4️⃣ ZAVRŠNA POTJERA — LOVAC", pod: "LOVAC " + fin.lovac_poz + " / " + fin.koraci,
+        pit: fin.pit, kljuc: "fl-l|" + fin.redni,
+        dopusteno: (fin.lovac_odg === null || fin.lovac_odg === undefined), preostalo: fin.preostalo,
+        feedback: "Točan = +1 korak · promašaj = ekipa dobiva 5 s!", preskoci: false
+      });
+    } else if (uFinalu && fin.potfaza === "pushback" && fin.pit) {
+      postaviZadatak({
+        naslov: "4️⃣ PUSHBACK — EKIPA!", pod: "Lovac je promašio! Točan odgovor = lovac −1 korak",
+        pit: fin.pit, kljuc: "fl-p|" + fin.redni,
+        dopusteno: (fin.push_odg === null || fin.push_odg === undefined), preostalo: fin.push_preostalo,
+        feedback: "⏱ 5 sekundi — bilo tko iz ekipe odgovara!", preskoci: false
+      });
+    } else {
+      prikaziInfo("😈", "Završna potjera — lovac", "LOVAC " + fin.lovac_poz + " / " + fin.koraci + (st.lovac_ai ? "" : " — lovac odgovara na mobitelu"), "Pratite na TV ekranu");
+    }
+    return;
+  }
+  prikaziInfo("📺", "Potjera", "Pratite TV ekran.", "");
+}
+
+function renderCekanje(st, ja) {
+  $("c-ja").textContent = ja ? ("Ti: " + ja.ime + (ja.uloga === "lovac" ? "  😈 LOVAC" : "  👤 natjecatelj")) : "";
+  imenaUSobi = st.igraci.map(p => p.ime);
+  const box = $("c-popis"); box.innerHTML = "";
+  st.igraci.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "clan" + (p.uloga === "lovac" ? " lovac" : "") + (p.id === token ? " ja" : "");
+    const e = document.createElement("span"); e.textContent = p.uloga === "lovac" ? "😈" : "👤";
+    const n = document.createElement("span"); n.textContent = p.ime;
+    const s = document.createElement("small");
+    s.textContent = (p.id !== token && jePrijatelj(p.ime) ? "👥 prijatelj · " : "") + (p.uloga === "lovac" ? "lovac" : "natjecatelj");
+    d.appendChild(e); d.appendChild(n); d.appendChild(s);
+    if (p.id !== token) d.appendChild(gumbPrijatelja(p.ime));
+    box.appendChild(d);
+  });
+  osvjeziPrijatelje();
+}
+
+function prikaziPonuda(st) {
+  prikazi("ponuda");
+  const o = st.ponuda || { zarada: 0, niza: 0, srednja: 0, visa: 0 };
+  $("pon-pod").textContent = "Osvojio/la si " + novac(o.zarada) + ". Što biraš? (posavjetuj se s ekipom)";
+  $("pon-iznos-niza").textContent = novac(o.niza);
+  $("pon-iznos-srednja").textContent = novac(o.srednja);
+  $("pon-iznos-visa").textContent = novac(o.visa);
+  const iz = st.ponuda_izbor;
+  ["niza", "srednja", "visa"].forEach(k => {
+    const b = $("pon-" + k);
+    b.classList.toggle("odabrano", iz === k);
+    b.disabled = !!iz;
+  });
+  $("pon-poruka").textContent = iz ? "Odabrano ✅ — čekaj početak ploče…" : "";
+}
+["niza", "srednja", "visa"].forEach(k => {
+  $("pon-" + k).onclick = () => {
+    const st = stZadnji;
+    if (!st || st.faza !== "pojed_ponuda" || st.ponuda_izbor) return;
+    posalji({ tip: "ponuda", izbor: k });
+    ["niza", "srednja", "visa"].forEach(x => { $("pon-" + x).disabled = true; $("pon-" + x).classList.toggle("odabrano", x === k); });
+    $("pon-poruka").textContent = "Odabrano ✅ — čekaj početak ploče…";
+    if (navigator.vibrate) navigator.vibrate(25);
+  };
+});
+
+function renderKraj(st, ja) {
+  const pob = st.pobjednik === "ekipa";
+  const uFinalu = ja && st.finalisti.includes(ja.id);
+  let naslov, pod;
+  if (ja && ja.uloga === "lovac") {
+    naslov = pob ? "😈 Ekipa je pobijedila!" : "😈 POBJEDIO SI!";
+    pod = pob ? "Ekipa je uspjela u završnoj potjeri." : "Uhvatio si ekipu u završnoj potjeri!";
+  } else {
+    naslov = pob ? "🎉 POBJEDA EKIPE!" : "😈 Lovac je pobijedio!";
+    pod = pob ? "Bravo! Ekipa je pobjegla lovcu." : "Lovac je ovaj put bio brži.";
+  }
+  $("kraj-naslov").textContent = naslov;
+  $("kraj-naslov").style.color = pob ? "#7df0bd" : "#ff8f8f";
+  $("kraj-pod").textContent = pod;
+  let moj = 0;
+  if (pob) moj = st.svi_uhvaceni ? st.po_osobi : (uFinalu ? st.po_osobi : 0);
+  $("kraj-iznos").textContent = pob
+    ? (st.svi_uhvaceni ? "Banka " + novac(st.banka) + " podijeljena na 4 dijela → tebi " + novac(moj) : "Tvoja nagrada: " + novac(moj))
+    : "Nema nagrade ovaj put.";
+  const box = $("kraj-popis"); box.innerHTML = "";
+  st.red.forEach(id => {
+    const p = st.igraci.find(x => x.id === id);
+    if (!p) return;
+    const d = document.createElement("div");
+    d.className = "clan" + (p.id === token ? " ja" : "") + (p.uloga === "lovac" ? " lovac" : "");
+    const e = document.createElement("span"); e.textContent = p.uloga === "lovac" ? "😈" : (p.finalist ? "🏁" : "👤");
+    const n = document.createElement("span"); n.textContent = p.ime;
+    let dob = 0;
+    if (pob) dob = st.svi_uhvaceni ? st.po_osobi : (p.finalist ? st.po_osobi : 0);
+    const s = document.createElement("small");
+    s.textContent = (p.u_finalu ? "prošao ploču · " : (p.ispao ? "uhvaćen · " : "")) + "dobitak: " + novac(dob);
+    d.appendChild(e); d.appendChild(n); d.appendChild(s);
+    if (p.id !== token) d.appendChild(gumbPrijatelja(p.ime));
+    box.appendChild(d);
+  });
+  osvjeziPrijatelje();
+}
+
+osvjeziPrijatelje();
+
+// PWA service worker
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
+
+spoji();
+// automatski pridruži ako već imamo spremljeno ime i kod (npr. nakon osvježavanja stranice)
+setTimeout(() => {
+  if (!joined && ws && ws.readyState === 1 && localStorage.getItem("potjera_ime") && localStorage.getItem("potjera_kod")) {
+    posaljiPridruzi();
+  }
+}, 500);
+</script>
+</body>
+</html>
