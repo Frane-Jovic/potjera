@@ -41,6 +41,7 @@ object Nacin3D {
     const val EKRAN = 0     // samo voditelj + veliki ekran (pojedinačno, ponuda)
     const val PLOCA = 1     // ploča potjere 0..7
     const val LJESTVICA = 2 // završna potjera: ljestvica 0..koraci
+    const val DVODOJ = 3    // dvoboj: ploča 0..7 s 2–4 tokena igrača (bez Lovca)
 }
 
 data class Stanje3D(
@@ -52,7 +53,10 @@ data class Stanje3D(
     val lovPoz: Int = 0,
     val lovacPoz: Int = 0,
     val koraci: Int = 1,
-    val centrirano: Boolean = false   // scena točno u sredini kadra (npr. 3D panel na početnom ekranu u landscapeu)
+    val centrirano: Boolean = false,  // scena točno u sredini kadra (npr. 3D panel na početnom ekranu u landscapeu)
+    val pozicije: List<Int> = emptyList(), // Nacin3D.DVODOJ: polja (0..ciljPloca) svih igrača po redu (2–4 tokena)
+    val ciljPloca: Int = 7,              // Nacin3D.DVODOJ: broj polja na ploči (7 = klasična ploča 0..7; 30 = dvoboj na 30 pitanja)
+    val blize: Boolean = false           // centrirano: kamera bliže (veća ploča) kad je studio u lijevom dijelu ekrana
 )
 
 /** Compose komponenta: GLSurfaceView s 3D studijom. */
@@ -227,10 +231,13 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         } else if (s.centrirano) {
             // Landscape s HUD panelom desno: studio je lijevo u kadru, kamera dalje da stane cijela ploča.
             val a = omjer.coerceIn(1f, 3f)
-            val d = (6.33f / (tan(Math.toRadians(24.0)).toFloat() * a)).coerceIn(6.0f, 12f)
+            val d = if (s.blize) (4.4f / (tan(Math.toRadians(24.0)).toFloat() * a)).coerceIn(5.5f, 10f)
+            else (6.33f / (tan(Math.toRadians(24.0)).toFloat() * a)).coerceIn(6.0f, 12f)
             val eye = floatArrayOf(0.25f + sin(t * 0.25f) * 0.12f, 2.35f + sin(t * 0.4f) * 0.03f, 1.2f + d)
             val pogledM = Mat4.pogled(eye, floatArrayOf(0.25f, 1.95f, -0.4f), floatArrayOf(0f, 1f, 0f))
-            vp = Mat4.umnozi(Mat4.umnozi(Mat4.translacija(-0.30f, 0f, 0f), proj), pogledM)
+            // blize: studio ispunjava vlastiti lijevi okvir pa scena ostaje centrirana (bez pomaka ulijevo)
+            val pomakX = if (s.blize) 0f else -0.30f
+            vp = Mat4.umnozi(Mat4.umnozi(Mat4.translacija(pomakX, 0f, 0f), proj), pogledM)
         } else {
             val eye = floatArrayOf(0.25f + sin(t * 0.25f) * 0.16f, 2.35f + sin(t * 0.4f) * 0.04f, 6.9f)
             val pogledM = Mat4.pogled(eye, floatArrayOf(0.25f, 1.95f, -0.4f), floatArrayOf(0f, 1f, 0f))
@@ -260,6 +267,7 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         when (s.nacin) {
             Nacin3D.PLOCA -> crtajPlocu(vp, s, t)
             Nacin3D.LJESTVICA -> crtajLjestvicu(vp, s, t)
+            Nacin3D.DVODOJ -> crtajDvobojPlocu(vp, s, t)
         }
 
         // Veliki ekran (tekstura)
@@ -340,27 +348,89 @@ class Studio3DRenderer : GLSurfaceView.Renderer {
         val razmak = 0.16f * bx
         val ukupno = n * sirina + (n - 1) * razmak
         val x0 = 0.3f - ukupno / 2f + sirina / 2f
-        val bob = sin(t * 2.2f) * 0.045f
+        val bob = sin(t * 2.4f) * 0.06f
         for (i in 0 until n) {
             val x = x0 + i * (sirina + razmak)
             val izlaz = i == 7
             val ig = i == s.igPoz
             val lov = i == s.lovPoz
-            // baza pločice
-            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.04f, 1.2f), Mat4.skala(sirina + 0.06f * bx, 0.08f, 0.72f)), 0.02f, 0.04f, 0.14f)
+            // Animacija ploče: svjetlosni val putuje duž pločice, a polja na kojima su tokeni jače pulsiraju.
+            val val_ = 0.76f + 0.24f * sin(t * 2.8f - i * 0.75f)
+            val puls = 0.84f + 0.16f * sin(t * 3.8f)
+            // baza pločice (blago diše s valom)
+            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.04f + 0.02f * sin(t * 2.8f - i * 0.75f), 1.2f), Mat4.skala(sirina + 0.06f * bx, 0.08f, 0.72f)), 0.02f, 0.04f, 0.14f + 0.10f * val_)
             val boja = when {
-                ig && lov -> floatArrayOf(0.95f, 0.72f, 0.16f)
-                ig -> floatArrayOf(1.0f, 0.55f, 0.1f)
-                lov -> floatArrayOf(0.78f, 0.14f, 0.18f)
-                izlaz -> floatArrayOf(0.15f, 0.42f, 1.0f)
-                else -> floatArrayOf(0.07f, 0.2f, 0.62f)
+                ig && lov -> floatArrayOf(0.98f * puls, 0.74f * puls, 0.18f * puls)
+                ig -> floatArrayOf(1.0f * puls, 0.56f * puls, 0.12f * puls)
+                lov -> floatArrayOf(0.82f * puls, 0.16f * puls, 0.2f * puls)
+                izlaz -> floatArrayOf(0.16f * val_, 0.46f * val_, 1.0f)
+                else -> floatArrayOf(0.08f * val_, 0.25f * val_, 0.85f * val_)
             }
-            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.18f, 1.2f), Mat4.skala(sirina, 0.2f, 0.66f)), boja[0], boja[1], boja[2])
-            // kugle: zelena = igrač, crvena = Lovac (ako su na istom polju, razdvojene)
+            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.18f + 0.02f * sin(t * 2.8f - i * 0.75f), 1.2f), Mat4.skala(sirina, 0.2f, 0.66f)), boja[0].coerceAtMost(1f), boja[1].coerceAtMost(1f), boja[2].coerceAtMost(1f))
+            // kugle: zelena = igrač, crvena = Lovac (ako su na istom polju, razdvojene); poskoče i pulsiraju
             val pomak = if (ig && lov) 0.17f * bx else 0f
-            val rK = 0.17f * (if (bx < 1f) 0.8f else 1f)
-            if (ig) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x - pomak, 0.56f + bob, 1.2f), Mat4.skala(rK, rK, rK)), 0.2f, 0.95f, 0.5f)
-            if (lov) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x + pomak, 0.56f - bob, 1.2f), Mat4.skala(rK * 1.06f, rK * 1.06f, rK * 1.06f)), 1.0f, 0.22f, 0.2f)
+            val rK = 0.17f * (if (bx < 1f) 0.8f else 1f) * (1f + 0.07f * sin(t * 3.4f))
+            if (ig) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x - pomak, 0.58f + bob, 1.2f), Mat4.skala(rK, rK, rK)), 0.2f, 0.95f, 0.5f)
+            if (lov) crtaj(vp, vboKugla, brojKugla, Mat4.umnozi(Mat4.translacija(x + pomak, 0.58f - bob, 1.2f), Mat4.skala(rK * 1.06f, rK * 1.06f, rK * 1.06f)), 1.0f, 0.22f, 0.2f)
+        }
+    }
+
+    /**
+     * Ploča za dvoboj: 2–4 tokena igrača u različitim bojama (zeleni, crveni, žuti, ljubičasti).
+     * Broj pločica = ciljPloca + 1 (0..30 za dvoboj na 30 pitanja).
+     * Animacija: svjetlosni val putuje pločom, zauzete pločice pulsiraju u boji igrača, tokeni poskakuju.
+     */
+    private fun crtajDvobojPlocu(vp: FloatArray, s: Stanje3D, t: Float) {
+        val cilj = s.ciljPloca.coerceIn(1, 40)
+        val n = cilj + 1
+        val bx = if (portret) 0.55f else 1f
+        val ukupno = 6.9f * bx
+        val razmak = ukupno / (n * 14.5f)
+        val sirina = (ukupno - (n - 1) * razmak) / n
+        val x0 = 0.3f - ukupno / 2f + sirina / 2f
+        val bob = sin(t * 2.5f) * 0.06f
+        val poz = s.pozicije.map { it.coerceIn(0, cilj) }
+        val boje = arrayOf(
+            floatArrayOf(0.2f, 0.95f, 0.5f),
+            floatArrayOf(1.0f, 0.25f, 0.2f),
+            floatArrayOf(1.0f, 0.85f, 0.2f),
+            floatArrayOf(0.7f, 0.42f, 1.0f)
+        )
+        for (i in 0 until n) {
+            val x = x0 + i * (sirina + razmak)
+            val izlaz = i == cilj
+            val ovdje = ArrayList<Int>()
+            for (k in poz.indices) if (poz[k] == i) ovdje.add(k)
+            val val_ = 0.76f + 0.24f * sin(t * 2.8f - i * 0.55f)
+            val puls = 0.84f + 0.16f * sin(t * 3.8f)
+            val dizanje = 0.02f * sin(t * 2.8f - i * 0.55f)
+            // baza pločice
+            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.04f + dizanje, 1.2f), Mat4.skala(sirina + 0.025f * bx, 0.08f, 0.72f)), 0.02f, 0.04f, 0.14f + 0.10f * val_)
+            val boja = when {
+                ovdje.size >= 2 -> floatArrayOf(0.98f * puls, 0.74f * puls, 0.18f * puls)
+                ovdje.size == 1 -> {
+                    val c = boje[ovdje[0] % 4]
+                    floatArrayOf(c[0] * puls, c[1] * puls, c[2] * puls)
+                }
+                izlaz -> floatArrayOf(0.16f * val_, 0.46f * val_, 1.0f)
+                else -> floatArrayOf(0.08f * val_, 0.25f * val_, 0.85f * val_)
+            }
+            crtaj(vp, vboKocka, brojKocka, Mat4.umnozi(Mat4.translacija(x, 0.18f + dizanje, 1.2f), Mat4.skala(sirina, 0.2f, 0.66f)), boja[0].coerceAtMost(1f), boja[1].coerceAtMost(1f), boja[2].coerceAtMost(1f))
+            val k = ovdje.size
+            if (k > 0) {
+                val mjesto = sirina / k
+                val r = if (n > 12) 0.115f * bx else minOf(0.16f * bx, mjesto * 0.46f)
+                val korak = if (n > 12) 2.35f * r else mjesto
+                val rPuls = r * (1f + 0.08f * sin(t * 3.6f))
+                for ((j, ig) in ovdje.withIndex()) {
+                    val off = (j - (k - 1) / 2f) * korak
+                    val c = boje[ig % 4]
+                    val skok = 0.58f + bob * (if (ig % 2 == 0) 1f else -1f)
+                    crtaj(vp, vboKugla, brojKugla,
+                        Mat4.umnozi(Mat4.translacija(x + off, skok, 1.2f), Mat4.skala(rPuls, rPuls, rPuls)),
+                        c[0], c[1], c[2])
+                }
+            }
         }
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 sealed interface Ekran {
     data object Menu : Ekran
     data object Solo : Ekran
+    data object Dvoboj : Ekran
     data object Host : Ekran
     data object Join : Ekran
     data object RemoteTv : Ekran
@@ -46,9 +48,27 @@ class MainActivity : ComponentActivity() {
                 val tv = remember { jeTvUredjaj(this) }
                 var ekran by remember { mutableStateOf<Ekran>(Ekran.Menu) }
                 var solo by remember { mutableStateOf<SoloStanje?>(null) }
+                var dvoboj by remember { mutableStateOf<DvobojStanje?>(null) }
+
+                // Testna kuka: adb ... --es ekran dvoboj_tv  (ili dvoboj) odmah otvara Dvoboj
+                LaunchedEffect(Unit) {
+                    when (intent?.getStringExtra("ekran")) {
+                        "dvoboj_tv" -> {
+                            val ds = DvobojStanje(applicationContext.assets, tts)
+                            dvoboj = ds
+                            ekran = Ekran.Dvoboj
+                            ds.pokreniTvHost()
+                        }
+                        "dvoboj" -> {
+                            dvoboj = DvobojStanje(applicationContext.assets, tts)
+                            ekran = Ekran.Dvoboj
+                        }
+                    }
+                }
 
                 BackHandler(enabled = ekran != Ekran.Menu) {
                     if (ekran == Ekran.Solo) solo?.zaustavi()
+                    if (ekran == Ekran.Dvoboj) dvoboj?.zaustavi()
                     ekran = Ekran.Menu
                 }
 
@@ -61,6 +81,10 @@ class MainActivity : ComponentActivity() {
                                     solo = SoloStanje(applicationContext.assets, tts)
                                     ekran = Ekran.Solo
                                 },
+                                onDvoboj = {
+                                    dvoboj = DvobojStanje(applicationContext.assets, tts)
+                                    ekran = Ekran.Dvoboj
+                                },
                                 onHost = { ekran = Ekran.Host },
                                 onJoin = { ekran = Ekran.Join },
                                 onRemote = { ekran = Ekran.RemoteTv }
@@ -71,6 +95,15 @@ class MainActivity : ComponentActivity() {
                             if (st != null) {
                                 SoloEkran(st, tv) {
                                     st.zaustavi()
+                                    ekran = Ekran.Menu
+                                }
+                            }
+                        }
+                        Ekran.Dvoboj -> {
+                            val ds = dvoboj
+                            if (ds != null) {
+                                DvobojEkran(ds, tv) {
+                                    ds.zaustavi()
                                     ekran = Ekran.Menu
                                 }
                             }

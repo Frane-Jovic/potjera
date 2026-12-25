@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 fun MenuEkran(
     tv: Boolean,
     onSolo: () -> Unit,
+    onDvoboj: () -> Unit,
     onHost: () -> Unit,
     onJoin: () -> Unit,
     onRemote: () -> Unit
@@ -68,30 +69,45 @@ fun MenuEkran(
             Spacer(Modifier.height((16 * f).dp))
 
             if (tv) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy((8 * f).dp)
+                    verticalArrangement = Arrangement.spacedBy((8 * f).dp)
                 ) {
-                    Karta(
-                        "🎯 Igraj sam protiv Lovca",
-                        "1 igrač na uređaju protiv AI Lovca — pojedinačno, ploča i završna potjera.",
-                        f, Modifier.weight(1f), frPrva, onSolo
-                    )
-                    Karta(
-                        "📺 Igraj s ekipom (TV + mobiteli)",
-                        "TV ekran: 1–4 natjecatelja + Lovac (ili AI) pridružuju se sa svojih mobitela.",
-                        f, Modifier.weight(1f), null, onHost
-                    )
-                    Karta(
-                        "🙋 Pridruži se igri (kao igrač)",
-                        "Mobitel kao igrač u tuđoj ekipnoj igri — sama nađe igru na Wi-Fi mreži.",
-                        f, Modifier.weight(1f), null, onJoin
-                    )
-                    Karta(
-                        "🌐 TV ekran s interneta",
-                        "Igra hostana na serveru (internet) — upiši adresu servera, ovaj uređaj je TV ekran.",
-                        f, Modifier.weight(1f), null, onRemote
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy((8 * f).dp)
+                    ) {
+                        Karta(
+                            "🎯 Igraj sam protiv Lovca",
+                            "1 igrač na uređaju protiv AI Lovca — pojedinačno, ploča i završna potjera.",
+                            f, Modifier.weight(1f), frPrva, onSolo
+                        )
+                        Karta(
+                            "⚔️ Dvoboj — igrač protiv igrača",
+                            "2–4 igrača na TV-u, bez Lovca: svi odgovaraju na isto pitanje (prvi odgovor → ostali imaju 5 s), 30 pitanja, ploča 0–30 pokazuje ko je u vodstvu.",
+                            f, Modifier.weight(1f), null, onDvoboj
+                        )
+                        Karta(
+                            "📺 Igraj s ekipom (TV + mobiteli)",
+                            "TV ekran: 1–4 natjecatelja + Lovac (ili AI) pridružuju se sa svojih mobitela.",
+                            f, Modifier.weight(1f), null, onHost
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy((8 * f).dp)
+                    ) {
+                        Karta(
+                            "🙋 Pridruži se igri (kao igrač)",
+                            "Mobitel kao igrač u tuđoj ekipnoj igri — sama nađe igru na Wi-Fi mreži.",
+                            f, Modifier.weight(1f), null, onJoin
+                        )
+                        Karta(
+                            "🌐 TV ekran s interneta",
+                            "Igra hostana na serveru (internet) — upiši adresu servera, ovaj uređaj je TV ekran.",
+                            f, Modifier.weight(1f), null, onRemote
+                        )
+                    }
                 }
             } else {
                 Column(
@@ -102,6 +118,11 @@ fun MenuEkran(
                         "🎯 Igraj sam protiv Lovca",
                         "1 igrač na uređaju protiv AI Lovca — pojedinačno, ploča i završna potjera. Ne treba internet ni drugi uređaj.",
                         f, Modifier.fillMaxWidth(), null, onSolo
+                    )
+                    Karta(
+                        "⚔️ Dvoboj — igrač protiv igrača (bez Lovca)",
+                        "2–4 igrača bez Lovca: svi odgovaraju na isto pitanje u isto vrijeme (kad prvi odgovori, ostali imaju 5 s). Igra ima 30 pitanja, svaki točan odgovor = +1 polje na ploči (0–30), a pobjednik je igrač s najviše točnih odgovora.",
+                        f, Modifier.fillMaxWidth(), null, onDvoboj
                     )
                     Karta(
                         "📺 Igraj s ekipom (TV + mobiteli)",

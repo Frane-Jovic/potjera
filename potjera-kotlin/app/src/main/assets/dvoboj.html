@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070B18">
+<title>Potjera — Dvoboj</title>
+<style>
+  :root {
+    --poz: #070B18;
+    --karta: #0B1534;
+    --karta2: #0E1B4A;
+    --okvir: #2E4F9E;
+    --okvir2: #3456A8;
+    --plava: #12318C;
+    --plava2: #4F80E8;
+    --zlato: #F5C451;
+    --tekst: #F2F5FF;
+    --prigusen: #93A2C7;
+    --zelena: #33D17A;
+    --crvena: #FF5C5C;
+    --zuta: #FFD633;
+    --ljubicasta: #B36BFF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #16307A 0%, #0A1230 42%, var(--poz) 100%) fixed;
+    color: var(--tekst);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+  .omot {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .skriveno { display: none !important; }
+
+  /* ---------- zaglavlje ---------- */
+  .zaglavlje { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .logo {
+    font-weight: 900; letter-spacing: 3px; font-size: 19px; color: #fff;
+    text-shadow: 0 0 12px rgba(255,60,60,.85), 0 0 26px rgba(255,40,40,.45);
+  }
+  .oznaka {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: var(--zlato);
+    border: 1.5px solid var(--zlato); background: rgba(42,20,8,.8);
+    border-radius: 7px; padding: 3px 8px; white-space: nowrap;
+  }
+  .razmak { flex: 1; }
+  .ja-znak {
+    font-size: 12.5px; font-weight: 700; color: var(--tekst);
+    background: rgba(14,27,74,.9); border: 1px solid var(--okvir);
+    border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+    max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ---------- kartice ---------- */
+  .karta {
+    background: rgba(11,21,52,.92);
+    border: 1px solid var(--okvir);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 10px 34px rgba(0,0,0,.35);
+  }
+  .karta + .karta { margin-top: 12px; }
+  h1 { margin: 0 0 6px; font-size: 23px; font-weight: 900; letter-spacing: .3px; line-height: 1.2; }
+  h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+  .pod {
+    color: var(--prigusen); font-size: 13.5px; line-height: 1.45; margin: 0 0 10px;
+  }
+  .plavo { color: #9CC0FF; }
+
+  /* ---------- gumbi ---------- */
+  .gumb {
+    display: block; width: 100%; border: 0; border-radius: 14px;
+    padding: 15px 14px; font-size: 18px; font-weight: 900; letter-spacing: .4px;
+    color: #081020; background: linear-gradient(180deg, #FFD875, #F5C451);
+    font-family: inherit; cursor: pointer;
+    box-shadow: 0 4px 0 #A57C1B, 0 8px 20px rgba(245,196,81,.25);
+    transition: transform .06s ease, filter .15s ease;
+  }
+  .gumb:active { transform: translateY(2px); box-shadow: 0 2px 0 #A57C1B; }
+  .gumb:disabled { filter: grayscale(.7) brightness(.7); box-shadow: none; cursor: default; transform: none; }
+  .gumb.sporedni {
+    background: rgba(14,31,82,.85); color: var(--tekst); border: 1px solid var(--okvir2);
+    box-shadow: none; font-size: 15px; font-weight: 800; padding: 12px;
+  }
+
+  /* ---------- unos imena ---------- */
+  input[type=text] {
+    width: 100%; border-radius: 13px; border: 1.5px solid var(--okvir2);
+    background: #08112B; color: var(--tekst); font-size: 18px; font-weight: 700;
+    padding: 14px 14px; outline: none; font-family: inherit; margin-bottom: 12px;
+    user-select: text; -webkit-user-select: text;
+  }
+  input[type=text]:focus { border-color: var(--zlato); }
+  .greska {
+    margin-top: 10px; color: #FFD1D1; background: rgba(160,20,20,.35);
+    border: 1px solid rgba(255,92,92,.6); border-radius: 11px;
+    padding: 9px 11px; font-size: 13.5px; font-weight: 700; line-height: 1.35;
+  }
+  .veza {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(140,30,20,.95); border: 1px solid #FF8A7A; color: #FFE3DE;
+    font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 7px 13px;
+    z-index: 50; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ---------- popis igrača ---------- */
+  .popis { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 2px; }
+  .igrac-red {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--karta2); border: 1px solid var(--okvir);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .igrac-red.ja { border-color: var(--zlato); background: #16265E; }
+  .tocka { width: 13px; height: 13px; border-radius: 50%; flex: none; box-shadow: 0 0 10px currentColor; }
+  .igrac-ime { font-weight: 800; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .igrac-pod { margin-left: auto; color: var(--prigusen); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .ti-oznaka { color: var(--zlato); font-size: 11.5px; font-weight: 800; letter-spacing: .5px; }
+
+  /* ---------- igra ---------- */
+  .vodstvo { font-size: 15px; font-weight: 900; text-align: center; margin: 2px 0 4px; line-height: 1.3; }
+  .pitanje-broj { text-align: center; font-size: 12px; font-weight: 900; letter-spacing: 1.1px; color: #9CC0FF; margin: 0 0 9px; }
+  .pitanje-broj.produzetak { color: #FFC46B; }
+  .vodstvo.vodi { color: var(--zlato); }
+  .vodstvo.jednako { color: #9CC0FF; }
+  .traka-igraca { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .traka-igraca.jedan-red { grid-template-columns: 1fr 1fr; }
+  .cipo {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(14,27,74,.9); border: 1px solid var(--okvir2);
+    border-radius: 12px; padding: 8px 10px; min-width: 0;
+  }
+  .cipo.na-redu { background: #1B3EA8; border: 2px solid var(--zlato); }
+  .cipo.ja { box-shadow: 0 0 0 1.5px rgba(245,196,81,.45) inset; }
+  .cipo-tekst { min-width: 0; flex: 1; }
+  .cipo-ime { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cipo.na-redu .cipo-ime { color: var(--zlato); }
+  .cipo-polje { font-size: 11.5px; color: var(--prigusen); font-weight: 700; white-space: nowrap; }
+  .cipo.na-redu .cipo-polje { color: #E6ECFF; }
+
+  .red-okvir {
+    border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px;
+    border: 1px solid var(--okvir);
+  }
+  .red-okvir.moj {
+    background: linear-gradient(180deg, rgba(24,88,48,.92), rgba(12,52,30,.92));
+    border-color: var(--zelena);
+    animation: puls 1.15s ease-in-out infinite;
+  }
+  @keyframes puls {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(51,209,122,.0); }
+    50% { box-shadow: 0 0 0 7px rgba(51,209,122,.18); }
+  }
+  .red-okvir.cekanje { background: rgba(14,27,74,.75); }
+  .red-okvir.rjesenje { background: rgba(14,27,74,.75); border-color: var(--zlato); }
+  .red-glava { font-size: 19px; font-weight: 900; letter-spacing: .5px; line-height: 1.25; }
+  .red-okvir.moj .red-glava { color: #B9F8D3; }
+  .red-okvir.cekanje .red-glava { color: #C8D5F5; }
+  .red-okvir.rjesenje .red-glava { color: var(--zlato); }
+  .red-pod { font-size: 12.5px; color: var(--prigusen); margin-top: 3px; font-weight: 600; }
+
+  .timer-red { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .timer-traka { flex: 1; height: 9px; border-radius: 999px; background: #142150; overflow: hidden; }
+  .timer-puna { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #33D17A, #9BE36B); transition: width .12s linear; }
+  .timer-puna.kratko { background: linear-gradient(90deg, #FF5C5C, #FF9B6B); }
+  .timer-tekst { font-variant-numeric: tabular-nums; font-weight: 900; font-size: 14.5px; min-width: 52px; text-align: right; color: var(--tekst); }
+  .timer-tekst.kratko { color: #FF8A8A; }
+
+  .pitanje {
+    font-size: 18.5px; font-weight: 800; line-height: 1.32; margin: 0 0 11px;
+    background: rgba(11,21,52,.9); border: 1px solid var(--okvir);
+    border-radius: 14px; padding: 13px 14px;
+  }
+  .opcija {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+    background: #12318C; border: 1.5px solid #4F80E8; color: var(--tekst);
+    border-radius: 13px; padding: 13px 12px; margin-bottom: 8px;
+    font-family: inherit; font-size: 16px; font-weight: 700; text-align: left;
+    cursor: pointer; line-height: 1.25; min-height: 54px;
+  }
+  .opcija:disabled { cursor: default; }
+  .opcija .slovo {
+    flex: none; width: 30px; height: 30px; border-radius: 9px;
+    background: rgba(255,255,255,.13); display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px;
+  }
+  .opcija.aktivan:not(:disabled):active { transform: scale(.985); filter: brightness(1.15); }
+  .opcija.odabrano { background: #3A2E10; border-color: var(--zlato); color: var(--zlato); }
+  .opcija.tocno { background: #123F2A; border-color: var(--zelena); color: #B9F8D3; }
+  .opcija.tocno .slovo { background: var(--zelena); color: #06230F; }
+  .opcija.netocno { background: #4A1518; border-color: var(--crvena); color: #FFD1D1; }
+  .opcija.netocno .slovo { background: var(--crvena); color: #2A0707; }
+  .opcija.priguseno { background: #0C1638; border-color: #22376F; color: #7D8DB5; }
+  .opcija.priguseno .slovo { opacity: .55; }
+  .opcija.cekanje { background: #0F1B45; border-color: #2A448C; color: #A9B7DA; }
+
+  .status {
+    border-radius: 12px; padding: 10px 12px; font-size: 14.5px; font-weight: 800;
+    line-height: 1.35; margin-top: 4px; border: 1px solid var(--okvir);
+    background: rgba(14,27,74,.9);
+  }
+  .status.dobro { color: #9DF3C0; border-color: rgba(51,209,122,.65); }
+  .status.lose { color: #FFB9B9; border-color: rgba(255,92,92,.65); }
+
+  /* ---------- kraj ---------- */
+  .kraj-znak { font-size: 46px; text-align: center; margin: 6px 0 2px; }
+  .kraj-pobjednik { text-align: center; font-size: 24px; font-weight: 900; color: var(--zlato); line-height: 1.2; margin-bottom: 12px; }
+  .kraj-rez { text-align: center; font-size: 15px; font-weight: 800; color: #C8D5F5; margin-bottom: 12px; }
+  .cestitka { text-align: center; font-size: 15px; font-weight: 800; color: #9DF3C0; margin-bottom: 6px; }
+  .cekanje-ponovno { text-align: center; color: var(--prigusen); font-size: 13px; margin-top: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="omot">
+  <div class="zaglavlje">
+    <div class="logo">POTJERA</div>
+    <div class="oznaka">⚔️ DVODOJ</div>
+    <div class="razmak"></div>
+    <div id="jaZnak" class="ja-znak skriveno"></div>
+  </div>
+
+  <!-- ============ PRIDRUŽIVANJE ============ -->
+  <div id="pogledJoin" class="skriveno">
+    <div class="karta">
+      <h1>⚔️ DVODOJ — pridruži se</h1>
+      <p class="pod">
+        Igrač protiv igrača, <b>bez Lovca</b>. Svi odgovaraju na <b>isto pitanje u isto vrijeme</b> —
+        kad prvi odgovori, ostali imaju još <b>5 sekundi</b>. Igra ima <b>30 pitanja</b> · svaki točan odgovor = +1 polje (0–30) ·
+        nakon 30. pitanja pobjeđuje igrač s najviše točnih odgovora.
+      </p>
+      <input id="imeUnos" type="text" maxlength="14" placeholder="Tvoje ime (npr. Ante)" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+      <button id="gumbPridruzi" class="gumb">PRIDRUŽI SE</button>
+      <div id="joinGreska" class="greska skriveno"></div>
+    </div>
+  </div>
+
+  <!-- ============ LOBBY ============ -->
+  <div id="pogledLobby" class="skriveno">
+    <div class="karta">
+      <h1>✅ Pridružen si!</h1>
+      <p class="pod">Čekamo da se skupimo. Na TV-u se prikazuje popis igrača i ploča.</p>
+      <div id="lobbyPopis" class="popis"></div>
+      <div style="height:12px"></div>
+      <button id="gumbPocni" class="gumb" disabled>▶ POČNI DVODOJ</button>
+      <div id="lobbyHint" class="pod" style="margin:10px 0 0; text-align:center;"></div>
+      <div id="lobbyGreska" class="greska skriveno"></div>
+    </div>
+  </div>
+
+  <!-- ============ IGRA ============ -->
+  <div id="pogledIgra" class="skriveno">
+    <div id="vodstvo" class="vodstvo jednako"></div>
+    <div id="brojPitanja" class="pitanje-broj skriveno"></div>
+    <div id="trakaIgraca" class="traka-igraca"></div>
+
+    <div id="redOkvir" class="red-okvir cekanje">
+      <div id="redGlava" class="red-glava"></div>
+      <div id="redPod" class="red-pod"></div>
+    </div>
+
+    <div id="timerRed" class="timer-red">
+      <div class="timer-traka"><div id="timerPuna" class="timer-puna"></div></div>
+      <div id="timerTekst" class="timer-tekst">20.0 s</div>
+    </div>
+
+    <div id="pitanje" class="pitanje"></div>
+    <div id="opcije"></div>
+    <div id="status" class="status skriveno"></div>
+    <div id="igraGreska" class="greska skriveno"></div>
+  </div>
+
+  <!-- ============ KRAJ ============ -->
+  <div id="pogledKraj" class="skriveno">
+    <div class="karta">
+      <div class="kraj-znak">🏆</div>
+      <div id="krajPobjednik" class="kraj-pobjednik"></div>
+      <div id="krajCestitka" class="cestitka skriveno">🎉 Čestitke!</div>
+      <div id="krajRez" class="kraj-rez"></div>
+      <div id="krajPopis" class="popis"></div>
+      <div class="cekanje-ponovno">Čekaj da TV pokrene novu igru…</div>
+    </div>
+  </div>
+
+  <div id="veza" class="veza skriveno">⚠️ Veza s TV-om prekinuta — pokušavam ponovno…</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var BOJE = ['#33D17A', '#FF5C5C', '#FFD633', '#B36BFF'];
+  var L = ['A', 'B', 'C'];
+  var SEK_PRVI = 20000;
+  var SEK_PET = 5000;
+  var timerUkupno = SEK_PRVI;
+  var KEY_TOKEN = 'potjera_dvoboj_token';
+  var KEY_IME = 'potjera_dvoboj_ime';
+
+  var el = function (id) { return document.getElementById(id); };
+  var pogledi = {
+    join: el('pogledJoin'), lobby: el('pogledLobby'),
+    igra: el('pogledIgra'), kraj: el('pogledKraj')
+  };
+
+  var token = '';
+  var mojeIme = '';
+  try {
+    token = localStorage.getItem(KEY_TOKEN) || '';
+    mojeIme = localStorage.getItem(KEY_IME) || '';
+  } catch (e) { }
+
+  var st = null;
+  var uTijeku = false;
+  var zaustavljeno = false;
+  var odgovorSaljem = false;
+  var odabraniLokalno = -1;
+  var zadnjiPitanje = null;
+  var krajT = 0;
+  var greskaTajmer = 0;
+  var spajanje = false;
+
+  function prikazi(ime) {
+    for (var k in pogledi) {
+      if (Object.prototype.hasOwnProperty.call(pogledi, k)) {
+        pogledi[k].className = (k === ime) ? '' : 'skriveno';
+      }
+    }
+  }
+
+  function prikaziVezu(ok) {
+    el('veza').className = ok ? 'veza skriveno' : 'veza';
+  }
+
+  function postaviGresku(id, tekst) {
+    var e = el(id);
+    if (!tekst) { e.className = 'greska skriveno'; e.textContent = ''; }
+    else { e.className = 'greska'; e.textContent = tekst; }
+  }
+
+  function kratkaGreska(id, tekst) {
+    postaviGresku(id, tekst);
+    clearTimeout(greskaTajmer);
+    greskaTajmer = setTimeout(function () { postaviGresku(id, ''); }, 3500);
+  }
+
+  function boja(i) { return BOJE[((i % 4) + 4) % 4]; }
+
+  function api(put) {
+    var odv = (put.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+    return fetch(put + odv, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  function zapamtiToken(t, ime) {
+    token = t;
+    mojeIme = ime || mojeIme;
+    try {
+      if (t) { localStorage.setItem(KEY_TOKEN, t); } else { localStorage.removeItem(KEY_TOKEN); }
+      if (ime) { localStorage.setItem(KEY_IME, ime); }
+    } catch (e) { }
+  }
+
+  function odjavi(poruka) {
+    zapamtiToken('', '');
+    st = null;
+    uTijeku = false;
+    odgovorSaljem = false;
+    odabraniLokalno = -1;
+    krajT = 0;
+    el('jaZnak').className = 'ja-znak skriveno';
+    el('jaZnak').textContent = '';
+    prikazi('join');
+    postaviGresku('joinGreska', poruka || '');
+    try { el('imeUnos').value = mojeIme || ''; } catch (e) { }
+    prikaziVezu(true);
+  }
+
+  // ============================================================
+  //  PRIDRUŽIVANJE
+  // ============================================================
+  function pridruziSe() {
+    if (spajanje) return;
+    var ime = (el('imeUnos').value || '').trim();
+    postaviGresku('joinGreska', '');
+    spajanje = true;
+    el('gumbPridruzi').disabled = true;
+    el('gumbPridruzi').textContent = 'SPAJANJE…';
+    api('/api/pridruzi?ime=' + encodeURIComponent(ime))
+      .then(function (r) {
+        spajanje = false;
+        el('gumbPridruzi').disabled = false;
+        el('gumbPridruzi').textContent = 'PRIDRUŽI SE';
+        if (!r.ok) {
+          postaviGresku('joinGreska', r.greska || 'Pridruživanje nije uspjelo.');
+          return;
+        }
+        zapamtiToken(r.token, r.ime || ime);
+        zadnjiPitanje = null;
+        prikaziVezu(true);
+        osvjezi();
+        pokreniPetlju();
+      })
+      .catch(function () {
+        spajanje = false;
+        el('gumbPridruzi').disabled = false;
+        el('gumbPridruzi').textContent = 'PRIDRUŽI SE';
+        postaviGresku('joinGreska', 'Ne mogu se spojiti s TV-om. Provjeri da si na istoj Wi-Fi mreži i da je na TV-u otvoren Dvoboj → TV DVODOJ.');
+      });
+  }
+
+  el('gumbPridruzi').addEventListener('click', pridruziSe);
+  el('imeUnos').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); pridruziSe(); }
+  });
+
+  // ============================================================
+  //  POLLING
+  // ============================================================
+  var petljaRadi = false;
+  function pokreniPetlju() {
+    if (petljaRadi) return;
+    petljaRadi = true;
+    (function korak() {
+      if (zaustavljeno) { petljaRadi = false; return; }
+      osvjezi().then(function () {
+        setTimeout(korak, st && st.strana === 1 && st.faza === 1 ? 300 : (st && st.strana === 1 ? 450 : 650));
+      }, function () {
+        setTimeout(korak, 900);
+      });
+    })();
+  }
+
+  function osvjezi() {
+    if (!token) return Promise.resolve();
+    if (uTijeku) return Promise.resolve();
+    uTijeku = true;
+    return api('/api/stanje?token=' + encodeURIComponent(token))
+      .then(function (s) {
+        uTijeku = false;
+        prikaziVezu(true);
+        if (!s || typeof s.mojIndex !== 'number' || s.mojIndex < 0) {
+          odjavi('Igra je završena ili te TV više ne prepoznaje. Pridruži se ponovno.');
+          return;
+        }
+        primijeniStanje(s);
+      })
+      .catch(function (err) {
+        uTijeku = false;
+        prikaziVezu(false);
+        throw err;
+      });
+  }
+
+  function primijeniStanje(s) {
+    var prethodnoPitanje = zadnjiPitanje;
+    st = s;
+    if (s.strana === 1 && s.faza === 1) {
+      if (s.pitanje !== prethodnoPitanje) {
+        zadnjiPitanje = s.pitanje;
+        odgovorSaljem = false;
+        odabraniLokalno = -1;
+        postaviGresku('igraGreska', '');
+      }
+      if (s.mojOdgovor >= 0) { odgovorSaljem = false; }
+      timerUkupno = s.zadnjaSansa ? SEK_PET : SEK_PRVI;
+      krajT = Date.now() + (s.preostaloMs || 0);
+    } else {
+      krajT = 0;
+      if (s.faza !== 1) { odgovorSaljem = false; }
+      if (s.strana !== 1) { zadnjiPitanje = null; }
+    }
+    render();
+  }
+
+  function poljeTekst(polje, cilj) {
+    return polje <= cilj ? ('polje ' + polje + ' / ' + cilj) : ('polje ' + cilj + ' (+' + (polje - cilj) + ')');
+  }
+
+  // ============================================================
+  //  RENDER
+  // ============================================================
+  function render() {
+    if (!st) return;
+    if (st.strana === 0) {
+      renderLobby();
+    } else if (st.strana === 1) {
+      renderIgra();
+    } else {
+      renderKraj();
+    }
+  }
+
+  function mojIndex() { return st ? st.mojIndex : -1; }
+
+  function azurirajJaZnak() {
+    if (!st || st.mojIndex < 0) return;
+    var j = el('jaZnak');
+    j.className = 'ja-znak';
+    j.textContent = st.igraci[st.mojIndex] ? st.igraci[st.mojIndex].ime : '';
+    j.style.borderColor = boja(st.mojIndex);
+    j.style.color = boja(st.mojIndex);
+  }
+
+  function napraviRed(igrac, idx, pokaziPolje) {
+    var red = document.createElement('div');
+    red.className = 'igrac-red' + (idx === mojIndex() ? ' ja' : '');
+    var t = document.createElement('div');
+    t.className = 'tocka';
+    t.style.background = boja(idx);
+    t.style.color = boja(idx);
+    red.appendChild(t);
+    var ime = document.createElement('div');
+    ime.className = 'igrac-ime';
+    ime.textContent = igrac.ime;
+    red.appendChild(ime);
+    if (idx === mojIndex()) {
+      var ti = document.createElement('div');
+      ti.className = 'ti-oznaka';
+      ti.textContent = 'TI';
+      red.appendChild(ti);
+    }
+    var pod = document.createElement('div');
+    pod.className = 'igrac-pod';
+    pod.textContent = pokaziPolje ? ('polje ' + igrac.polje + ' / ' + st.cilj) : 'spreman ✓';
+    red.appendChild(pod);
+    return red;
+  }
+
+  // ---------- LOBBY ----------
+  function renderLobby() {
+    prikazi('lobby');
+    azurirajJaZnak();
+    var popis = el('lobbyPopis');
+    popis.innerHTML = '';
+    for (var i = 0; i < st.igraci.length; i++) {
+      popis.appendChild(napraviRed(st.igraci[i], i, false));
+    }
+    var dovoljno = st.igraci.length >= 2;
+    var pun = st.igraci.length >= st.max;
+    var g = el('gumbPocni');
+    g.disabled = !dovoljno;
+    g.textContent = dovoljno ? '▶ POČNI DVODOJ' : 'ČEKAMO IGRAČE…';
+    el('lobbyHint').textContent = pun
+      ? 'Igra je puna (' + st.igraci.length + '/' + st.max + '). Možeš pokrenuti igru!'
+      : dovoljno
+        ? 'Igrača: ' + st.igraci.length + '/' + st.max + '. Kad su svi tu, bilo tko može pokrenuti igru.'
+        : 'Igrača: ' + st.igraci.length + '/' + st.max + ' · potrebna su barem 2 igrača.';
+  }
+
+  el('gumbPocni').addEventListener('click', function () {
+    if (!token) return;
+    postaviGresku('lobbyGreska', '');
+    el('gumbPocni').disabled = true;
+    api('/api/pocni?token=' + encodeURIComponent(token))
+      .then(function (r) {
+        if (!r.ok) {
+          postaviGresku('lobbyGreska', r.greska || 'Igra se ne može pokrenuti.');
+          if (st) renderLobby();
+          return;
+        }
+        return osvjezi();
+      })
+      .catch(function () {
+        kratkaGreska('lobbyGreska', 'Veza s TV-om je prekinuta.');
+        if (st) renderLobby();
+      });
+  });
+
+  // ---------- IGRA ----------
+  function renderIgra() {
+    prikazi('igra');
+    azurirajJaZnak();
+    var faza = st.faza;
+    var pitanjeAktivno = faza === 1;
+    var otkriveno = faza === 2 || faza === 3;
+
+    // vodstvo
+    var v = el('vodstvo');
+    v.textContent = (st.imaVodstvo ? '👑 ' : '⚖️ ') + st.vodstvo;
+    v.className = 'vodstvo ' + (st.imaVodstvo ? 'vodi' : 'jednako');
+
+    // redni broj pitanja (X / 30)
+    var bp = el('brojPitanja');
+    if (st.brojPitanja > 0) {
+      var jeProduzetak = st.brojPitanja > st.maxPitanja;
+      bp.className = 'pitanje-broj' + (jeProduzetak ? ' produzetak' : '');
+      bp.textContent = jeProduzetak
+        ? ('PRODUŽETAK ' + (st.brojPitanja - st.maxPitanja))
+        : ('PITANJE ' + st.brojPitanja + ' / ' + st.maxPitanja);
+    } else {
+      bp.className = 'pitanje-broj skriveno';
+      bp.textContent = '';
+    }
+
+    // traka igrača
+    var traka = el('trakaIgraca');
+    traka.innerHTML = '';
+    var odg = st.odgovori || [];
+    for (var i = 0; i < st.igraci.length; i++) {
+      var ig = st.igraci[i];
+      var mojOdg = odg[i] >= 0;
+      var prvi = ig.prvi === true;
+      var c = document.createElement('div');
+      c.className = 'cipo' + ((pitanjeAktivno && prvi) ? ' na-redu' : '') + (i === mojIndex() ? ' ja' : '');
+      var t = document.createElement('div');
+      t.className = 'tocka';
+      t.style.background = boja(i);
+      t.style.color = boja(i);
+      c.appendChild(t);
+      var k = document.createElement('div');
+      k.className = 'cipo-tekst';
+      var n = document.createElement('div');
+      n.className = 'cipo-ime';
+      n.textContent = ig.ime + (i === mojIndex() ? ' (ti)' : '');
+      var p = document.createElement('div');
+      p.className = 'cipo-polje';
+      var podPolje = poljeTekst(ig.polje, st.cilj);
+      if (pitanjeAktivno) {
+        var stanjeOdg = mojOdg ? (prvi ? '⚡ prvi ✓' : '✓ odgovorio') : '…';
+        p.textContent = stanjeOdg + ' · ' + podPolje;
+      } else if (faza === 2) {
+        var oznaka = (odg[i] === st.tocan) ? '✅ +1' : (odg[i] < 0 ? '⌛' : '❌');
+        p.textContent = oznaka + ' · ' + podPolje;
+      } else {
+        p.textContent = podPolje;
+      }
+      k.appendChild(n);
+      k.appendChild(p);
+      c.appendChild(k);
+      traka.appendChild(c);
+    }
+
+    // red / banner
+    var okvir = el('redOkvir');
+    var glava = el('redGlava');
+    var pod = el('redPod');
+    if (pitanjeAktivno) {
+      if (st.mojOdgovor >= 0) {
+        okvir.className = 'red-okvir moj';
+        glava.textContent = '✅ ODGOVOR POSLAN!';
+        if (st.zadnjaSansa && st.prviOdgovor !== mojIndex()) {
+          pod.textContent = '⚡ ' + (st.prviIme || 'Netko') + ' je prvi odgovorio — čekamo ostale (još 5 s).';
+        } else {
+          pod.textContent = 'Čekaj ostale igrače…';
+        }
+      } else if (st.moze) {
+        okvir.className = 'red-okvir moj';
+        if (st.zadnjaSansa) {
+          glava.textContent = '⚡ BRZO! JOŠ 5 SEKUNDI!';
+          pod.textContent = (st.prviIme || 'Netko') + ' je već odgovorio — odaberi A, B ili C!';
+        } else {
+          glava.textContent = '🎯 ODGOVORI SADA!';
+          pod.textContent = 'Svi odgovaraju na isto pitanje. Prvi odgovor pokreće 5 sekundi za ostale.';
+        }
+      } else {
+        okvir.className = 'red-okvir cekanje';
+        glava.textContent = '⏳ Čekaj…';
+        pod.textContent = 'Vrijeme je isteklo ili odgovor stiže…';
+      }
+    } else if (st.pobjednik >= 0 && st.igraci[st.pobjednik]) {
+      okvir.className = 'red-okvir rjesenje';
+      glava.textContent = '🏆 POBJEDNIK: ' + st.igraci[st.pobjednik].ime;
+      pod.textContent = 'Igra je završena!';
+    } else {
+      okvir.className = 'red-okvir rjesenje';
+      glava.textContent = '🔎 RJEŠENJE';
+      pod.textContent = 'Gledaj TV — ubrzo slijedi novo pitanje…';
+    }
+
+    // timer
+    var timerRed = el('timerRed');
+    if (pitanjeAktivno) {
+      timerRed.className = 'timer-red';
+    } else {
+      timerRed.className = 'timer-red skriveno';
+    }
+
+    // pitanje
+    var pit = el('pitanje');
+    pit.textContent = (st.pitanje != null) ? st.pitanje
+      : (pitanjeAktivno ? 'Učitavanje pitanja…' : '');
+
+    // opcije
+    var okv = el('opcije');
+    okv.innerHTML = '';
+    var opc = st.opcije || [];
+    for (var j = 0; j < opc.length; j++) {
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var stil = 'opcija';
+        if (pitanjeAktivno) {
+          if (st.mojOdgovor >= 0) {
+            stil += (st.mojOdgovor === idx) ? ' odabrano' : ' priguseno';
+          } else if (odgovorSaljem && odabraniLokalno === idx) {
+            stil += ' odabrano';
+          } else if (st.moze && !odgovorSaljem) {
+            stil += ' aktivan';
+          } else {
+            stil += ' cekanje';
+          }
+        } else if (otkriveno) {
+          if (idx === st.tocan) stil += ' tocno';
+          else if (idx === st.mojOdgovor) stil += ' netocno';
+          else stil += ' priguseno';
+        } else {
+          stil += ' priguseno';
+        }
+        b.className = stil;
+        b.disabled = !(pitanjeAktivno && st.moze) || odgovorSaljem || st.mojOdgovor >= 0;
+        var sl = document.createElement('span');
+        sl.className = 'slovo';
+        sl.textContent = L[idx] || '?';
+        var tx = document.createElement('span');
+        tx.textContent = opc[idx] || '';
+        b.appendChild(sl);
+        b.appendChild(tx);
+        b.addEventListener('click', function () { odgovori(idx); });
+        okv.appendChild(b);
+      })(j);
+    }
+
+    // status
+    var s = el('status');
+    if (st.status) {
+      s.className = 'status ' + (st.statusDobro ? 'dobro' : 'lose');
+      s.textContent = st.status;
+    } else {
+      s.className = 'status skriveno';
+      s.textContent = '';
+    }
+
+    azurirajTimer();
+  }
+
+  function odgovori(i) {
+    if (!st || st.strana !== 1 || st.faza !== 1 || !st.moze) return;
+    if (odgovorSaljem || st.mojOdgovor >= 0) return;
+    odgovorSaljem = true;
+    odabraniLokalno = i;
+    postaviGresku('igraGreska', '');
+    renderIgra();
+    api('/api/odgovor?token=' + encodeURIComponent(token) + '&i=' + i)
+      .then(function (r) {
+        if (!r || !r.ok) {
+          odgovorSaljem = false;
+          odabraniLokalno = -1;
+          kratkaGreska('igraGreska', (r && r.greska) ? r.greska : 'Odgovor nije poslan — pokušaj ponovno.');
+          // i kod greške osvježi stanje (npr. netko je već odgovorio ili je vrijeme isteklo)
+          osvjezi().catch(function () { if (st) renderIgra(); });
+          return;
+        }
+        return osvjezi();
+      })
+      .catch(function () {
+        odgovorSaljem = false;
+        odabraniLokalno = -1;
+        kratkaGreska('igraGreska', 'Veza s TV-om je prekinuta — odgovor nije poslan.');
+        if (st) renderIgra();
+      });
+  }
+
+  function azurirajTimer() {
+    if (!st || st.strana !== 1) return;
+    if (st.faza !== 1) { return; }
+    var ost = Math.max(0, krajT - Date.now());
+    var sek = ost / 1000;
+    var ukupno = timerUkupno > 0 ? timerUkupno : SEK_PRVI;
+    var post = Math.max(0, Math.min(1, ost / ukupno));
+    var puna = el('timerPuna');
+    var tekst = el('timerTekst');
+    puna.style.width = (post * 100).toFixed(2) + '%';
+    tekst.textContent = (st.zadnjaSansa ? '⚡ ' : '') + sek.toFixed(1) + ' s';
+    var kratko = ost <= 5000;
+    puna.className = 'timer-puna' + (kratko ? ' kratko' : '');
+    tekst.className = 'timer-tekst' + (kratko ? ' kratko' : '');
+  }
+  setInterval(azurirajTimer, 100);
+
+  // ---------- KRAJ ----------
+  function renderKraj() {
+    prikazi('kraj');
+    azurirajJaZnak();
+    var p = st.pobjednik;
+    var imeP = (p >= 0 && st.igraci[p]) ? st.igraci[p].ime : '—';
+    el('krajPobjednik').textContent = 'POBJEDNIK: ' + imeP;
+    el('krajCestitka').className = (p === mojIndex()) ? 'cestitka' : 'cestitka skriveno';
+
+    var dijelovi = [];
+    for (var i = 0; i < st.igraci.length; i++) dijelovi.push(st.igraci[i].polje);
+    el('krajRez').textContent = st.igraci.map(function (g) { return g.ime; }).join('  vs  ') +
+      '     ' + dijelovi.join(' : ');
+
+    var popis = el('krajPopis');
+    popis.innerHTML = '';
+    for (var k = 0; k < st.igraci.length; k++) {
+      (function (idx) {
+        var g = st.igraci[idx];
+        var red = document.createElement('div');
+        red.className = 'igrac-red' + (idx === p ? ' ja' : '');
+        var t = document.createElement('div');
+        t.className = 'tocka';
+        t.style.background = boja(idx);
+        t.style.color = boja(idx);
+        red.appendChild(t);
+        var lijevo = document.createElement('div');
+        lijevo.style.minWidth = '0';
+        var ime = document.createElement('div');
+        ime.className = 'igrac-ime';
+        ime.textContent = (idx === p ? '🏆 ' : '') + g.ime + (idx === mojIndex() ? ' (ti)' : '');
+        if (idx === p) ime.style.color = '#F5C451';
+        var pod = document.createElement('div');
+        pod.className = 'cipo-polje';
+        pod.textContent = 'Točnih odgovora: ' + g.tocni + ' / ' + g.pitanja;
+        lijevo.appendChild(ime);
+        lijevo.appendChild(pod);
+        red.appendChild(lijevo);
+        var desno = document.createElement('div');
+        desno.className = 'igrac-pod';
+        desno.textContent = 'polje ' + g.polje + ' / ' + st.cilj;
+        red.appendChild(desno);
+        popis.appendChild(red);
+      })(k);
+    }
+  }
+
+  // ============================================================
+  //  START
+  // ============================================================
+  window.addEventListener('beforeunload', function () { zaustavljeno = true; });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && token) { osvjezi().catch(function () { }); }
+  });
+
+  if (token) {
+    prikazi('join');
+    el('imeUnos').value = mojeIme || '';
+    osvjezi().then(function () { pokreniPetlju(); }, function () {
+      // TV nije dostupan — ostani na ekranu za pridruživanje s unesenim imenom
+      prikaziVezu(false);
+      pokreniPetlju();
+    });
+  } else {
+    prikazi('join');
+    try { el('imeUnos').value = mojeIme || ''; } catch (e) { }
+  }
+})();
+</script>
+</body>
+</html>

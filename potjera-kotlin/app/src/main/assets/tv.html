@@ -82,6 +82,26 @@ select,input{background:#26334a;color:#fff;border:1px solid #536783;border-radiu
 .marker{position:absolute;top:-4px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.5px;transition:left .5s cubic-bezier(.2,.8,.2,1),transform .3s;white-space:nowrap;box-shadow:0 6px 14px #0006}
 .marker.tim{background:var(--accent);color:#1a1a1a}
 .marker.lovac{background:var(--red);color:#fff}
+/* ---- animirana ploča potjere (TV) ---- */
+.staza .pruga{overflow:hidden;background:linear-gradient(90deg,#18243a,#3d5073,#18243a);background-size:200% 100%;animation:prugaTok 2.4s linear infinite}
+@keyframes prugaTok{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.polje .tocka{width:18px;height:18px;border-radius:6px;margin-top:32px;background:#2a3a58;border:2px solid #4a5f85;transition:background .25s,box-shadow .25s,border-color .25s;animation:poljePuls 2.2s ease-in-out infinite}
+.polje:nth-child(2n) .tocka{animation-delay:.35s}
+.polje:nth-child(3n) .tocka{animation-delay:.7s}
+@keyframes poljePuls{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.18);opacity:1}}
+.polje span{margin-top:5px;font-weight:800;transition:color .25s}
+.polje.izlaz .tocka{background:#2a5fd8;border-color:#6fa0ff;box-shadow:0 0 14px #3d7cff}
+.polje.igrac .tocka{background:#ff8a2a;border-color:#ffd08a;box-shadow:0 0 16px #ff8a2a;animation:none;opacity:1}
+.polje.lovac .tocka{background:#e74c3c;border-color:#ff9b8f;box-shadow:0 0 16px #e74c3c;animation:none;opacity:1}
+.polje.oba .tocka{background:#f2c14e;border-color:#fff0bc;box-shadow:0 0 20px #f2c14e;animation:none;opacity:1}
+.polje.aktivno span{color:var(--accent);font-weight:900}
+.marker{animation:markerLebdi 1.6s ease-in-out infinite}
+.marker.lovac{animation:markerLebdi 1.05s ease-in-out infinite}
+@keyframes markerLebdi{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.marker.skok{animation:markerSkok .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes markerSkok{0%{margin-top:12px}55%{margin-top:-18px}100%{margin-top:0}}
+.marker.tim{box-shadow:0 0 18px #f2c14e88,0 6px 14px #0006}
+.marker.lovac{box-shadow:0 0 18px #e74c3c88,0 6px 14px #0006}
 .pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
 @media(max-width:900px){.pl-grid{grid-template-columns:1fr}}
 .pl-blok{background:#202c41;border:1px solid #334158;border-radius:14px;padding:12px 16px}
@@ -450,18 +470,50 @@ function crtajOpcije(boxId, opts, stanje) {
   });
 }
 
+const PLOCA_CILJ = 7;
+let plZadnjiIg = -1, plZadnjiLov = -1, plZadnjiKljuc = "";
+
 function crtajStazuPolja() {
   const polja = $("pl-polja");
   polja.innerHTML = "";
-  for (let i = 0; i <= 8; i++) {
+  for (let i = 0; i <= PLOCA_CILJ; i++) {
     const d = document.createElement("div");
-    d.className = "polje";
-    d.style.left = (i / 8 * 100) + "%";
+    d.className = "polje" + (i === PLOCA_CILJ ? " izlaz" : "");
+    d.style.left = (i / PLOCA_CILJ * 100) + "%";
     const t = document.createElement("div"); t.className = "tocka";
-    const s = document.createElement("span"); s.textContent = i === 8 ? "IZLAZ" : String(i);
+    const s = document.createElement("span"); s.textContent = i === PLOCA_CILJ ? "IZLAZ" : String(i);
     d.appendChild(t); d.appendChild(s);
     polja.appendChild(d);
   }
+}
+
+/** Osvježi animaciju ploče: pločice u boji igrača/Lovca, skok markera kad se pomakne. */
+function osvjeziPlocuAnimaciju(pl, kljuc) {
+  const polja = $("pl-polja").children;
+  for (let i = 0; i < polja.length; i++) {
+    const el = polja[i];
+    if (!el) continue;
+    el.classList.toggle("igrac", pl.igrac_poz === i);
+    el.classList.toggle("lovac", pl.lovac_poz === i);
+    el.classList.toggle("oba", pl.igrac_poz === i && pl.lovac_poz === i);
+    el.classList.toggle("aktivno", pl.igrac_poz === i || pl.lovac_poz === i);
+  }
+  const mi = $("pl-marker-igrac"), ml = $("pl-marker-lovac");
+  function skok(el, promjena) {
+    if (!promjena) return;
+    el.classList.remove("skok");
+    void el.offsetWidth;
+    el.classList.add("skok");
+  }
+  if (kljuc !== plZadnjiKljuc) {
+    plZadnjiKljuc = kljuc;
+    plZadnjiIg = pl.igrac_poz;
+    plZadnjiLov = pl.lovac_poz;
+  }
+  skok(mi, pl.igrac_poz !== plZadnjiIg);
+  skok(ml, pl.lovac_poz !== plZadnjiLov);
+  plZadnjiIg = pl.igrac_poz;
+  plZadnjiLov = pl.lovac_poz;
 }
 
 // ---------------- QR kod (generira se lokalno u pregledniku/WebView-u) ----------------
@@ -607,14 +659,17 @@ function renderPloca(st) {
   const p = st.igraci.find(x => x.id === st.aktivni);
   const ime = p ? p.ime : "?";
   const lovacIme = st.lovac_ai ? "Lovac (AI)" : (st.lovac_ime || "Lovac");
-  $("pl-ime").textContent = ime.toUpperCase();
-  $("pl-ime-igrac").textContent = ime.toUpperCase();
+  const redIdx = st.red ? st.red.indexOf(st.aktivni) : -1;
+  const redOznaka = redIdx >= 0 ? "  ·  " + (redIdx + 1) + "/" + st.red.length : "";
+  $("pl-ime").textContent = ime.toUpperCase() + redOznaka;
+  $("pl-ime-igrac").textContent = ime.toUpperCase() + redOznaka;
   $("pl-ulog").textContent = "igra za " + novac(p ? p.ulog : 0);
   const cilj = pl.cilj || 7;
   $("pl-marker-igrac").style.left = (pl.igrac_poz / cilj * 100) + "%";
   $("pl-marker-lovac").style.left = (pl.lovac_poz / cilj * 100) + "%";
   $("pl-pos-igrac").textContent = pl.igrac_poz;
   $("pl-pos-lovac").textContent = pl.lovac_poz;
+  osvjeziPlocuAnimaciju(pl, (st.aktivni || "") + "|" + (pl.runda || 0));
 
   const pit = pl.pit || { q: "…", opts: [] };
   $("pl-pit").textContent = pit.q;
