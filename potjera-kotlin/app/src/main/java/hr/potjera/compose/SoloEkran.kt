@@ -250,13 +250,38 @@ private fun SoloIgraEkran(st: SoloStanje, tv: Boolean) {
         SoloIgra.PONUDA -> SoloIgra.novac(if (st.ponuda.odabran >= 0) st.ulog else st.pojedTocnih * SoloIgra.POENI)
         else -> SoloIgra.novac(st.ulog)
     }
-    val iznosPod = when (st.faza) {
-        SoloIgra.POJED -> "✅ ${st.pojedTocnih} točnih"
-        SoloIgra.PONUDA -> "osvojeno u pojedinačnoj igri"
-        SoloIgra.PLOCA_PITANJA, SoloIgra.PLOCA_REVEAL, SoloIgra.PLOCA_ISHOD -> "u igri · prednost: ${st.prednost} koraka"
-        SoloIgra.EKIPA, SoloIgra.EKIPA_ISHOD -> "u igri · ${st.prednost} koraka prednosti"
-        else -> "u igri · tvoji koraci: $koraciPrikaz"
+    // ---- 3D studio: način, naslov i podtekst za veliki ekran ----
+    val nacin3d = when (st.faza) {
+        SoloIgra.PLOCA_PITANJA, SoloIgra.PLOCA_REVEAL, SoloIgra.PLOCA_ISHOD -> Nacin3D.PLOCA
+        SoloIgra.EKIPA, SoloIgra.EKIPA_ISHOD,
+        SoloIgra.LOVAC_PITANJE, SoloIgra.LOVAC_PUSHBACK, SoloIgra.LOVAC_REVEAL -> Nacin3D.LJESTVICA
+        else -> Nacin3D.EKRAN
     }
+    val naslov3d = when (st.faza) {
+        SoloIgra.POJED -> "1. POJEDINAČNA IGRA"
+        SoloIgra.PONUDA -> "2. PONUDA LOVCA"
+        SoloIgra.PLOCA_PITANJA, SoloIgra.PLOCA_REVEAL, SoloIgra.PLOCA_ISHOD -> "3. PLOČA POTJERE"
+        SoloIgra.EKIPA, SoloIgra.EKIPA_ISHOD -> "4. ZAVRŠNA POTJERA — EKIPA"
+        SoloIgra.LOVAC_PITANJE, SoloIgra.LOVAC_PUSHBACK, SoloIgra.LOVAC_REVEAL -> "4. ZAVRŠNA POTJERA — LOVAC"
+        else -> "POTJERA"
+    }
+    val pod3d = when (st.faza) {
+        SoloIgra.POJED -> "${st.pojedTocnih} točnih"
+        SoloIgra.PONUDA -> "osvojeno u pojedinačnoj igri"
+        SoloIgra.PLOCA_PITANJA, SoloIgra.PLOCA_REVEAL, SoloIgra.PLOCA_ISHOD -> "TI: ${st.plocaIg}  ·  LOVAC: ${st.plocaLov}  ·  IZLAZ: 7"
+        SoloIgra.EKIPA, SoloIgra.EKIPA_ISHOD -> "KORACI: $koraciPrikaz"
+        else -> "TI: $koraciPrikaz  ·  LOVAC: ${st.lovPoz}"
+    }
+    val stanje3d = Stanje3D(
+        nacin = nacin3d,
+        naslov = naslov3d,
+        iznos = iznosTekst,
+        pod = pod3d,
+        igPoz = st.plocaIg,
+        lovPoz = st.plocaLov,
+        lovacPoz = if (st.faza == SoloIgra.EKIPA || st.faza == SoloIgra.EKIPA_ISHOD) 0 else st.lovPoz,
+        koraci = koraciPrikaz.coerceAtLeast(1)
+    )
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding((12 * f).dp)
@@ -281,29 +306,16 @@ private fun SoloIgraEkran(st: SoloStanje, tv: Boolean) {
         }
         Spacer(Modifier.height((8 * f).dp))
 
-        // Ploča s iznosom (kao "380.000 kn" u studiju)
-        IznosPloca(
-            oznaka = "TI",
-            iznos = iznosTekst,
-            podtekst = iznosPod,
-            f = if (st.faza == SoloIgra.POJED) f else f * 0.86f,
-            modifier = Modifier.fillMaxWidth()
+        // 3D studio: voditelj za govornicom + veliki ekran + ploča / ljestvica potjere
+        Studio3D(
+            stanje = stanje3d,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((190 * f).dp)
+                .clip(RoundedCornerShape((12 * f).dp))
+                .border(2.dp, Color(0xFF3F6FD8), RoundedCornerShape((12 * f).dp))
         )
         Spacer(Modifier.height((8 * f).dp))
-
-        // Ploča potjere ili ljestvica (završna potjera)
-        if (st.plocaVidljiva) {
-            if (st.plocaPoljaVidljiva) {
-                PlocaPotjere(st.plocaIg, st.plocaLov, f)
-            }
-            if (st.lovTrakaVidljiva) {
-                Ljestvica(st.lovPoz, st.koraci, f)
-            }
-            Spacer(Modifier.height((8 * f).dp))
-        } else if (st.faza == SoloIgra.EKIPA || st.faza == SoloIgra.EKIPA_ISHOD) {
-            Ljestvica(0, koraciPrikaz, f)
-            Spacer(Modifier.height((8 * f).dp))
-        }
 
         // Pitanje
         if (st.opcijeVidljive) {
